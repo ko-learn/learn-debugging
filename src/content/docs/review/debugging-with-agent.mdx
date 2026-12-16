@@ -1,0 +1,74 @@
+---
+title: Debugging Bersama AI Agent
+description: Memberi agent informasi yang tepat untuk membantu menemukan bug, menjaga arah penyelidikannya, dan menolak perbaikan yang menutupi gejala tanpa menyentuh akar masalah.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Agent bisa mempercepat debugging dengan membaca kode, menjalankan tes, dan mencoba perbaikan. Tapi ia juga bisa menghabiskan satu jam untuk memperbaiki hal yang salah. Hasilnya sangat bergantung pada cara kamu mengarahkan.
+
+![Ilustrasi untuk bab Debugging Bersama AI Agent](../../../assets/chapter-art/review-debugging-with-agent.svg)
+
+## Beri bukti, bukan kesimpulan
+
+Kesalahan umum ialah menulis "fungsi total rusak, perbaiki". Itu kesimpulanmu, dan mungkin keliru. Beri bukti: pesan error lengkap, langkah reproduksi, hasil yang diharapkan dan yang didapat, serta apa yang sudah kamu coba. Dengan bukti, agent menyelidiki. Dengan kesimpulan, agent hanya menurut.
+
+## Minta hipotesis dulu
+
+Sebelum mengubah apa pun, minta agent menyebutkan dua atau tiga dugaan penyebab dan cara membuktikannya. Itu memaksanya berpikir dan memberimu kesempatan menolak jalur yang jelas salah. Perbaikan yang langsung dituliskan sering menyasar gejala di tempat yang kebetulan terlihat.
+
+## Gejala atau akar
+
+Bandingkan dua perbaikan untuk bug yang sama: total keranjang negatif saat ada voucher.
+
+```js
+function totalWithVoucher(subtotal, voucher) {
+  return subtotal - voucher;
+}
+
+function patchSymptom(subtotal, voucher) {
+  const result = subtotal - voucher;
+  return result < 0 ? 0 : result;
+}
+
+function fixRoot(subtotal, voucher) {
+  return Math.max(0, subtotal - Math.min(voucher, subtotal));
+}
+
+console.log('asli:', totalWithVoucher(50000, 70000));
+console.log('tambal gejala:', patchSymptom(50000, 70000));
+console.log('akar masalah:', fixRoot(50000, 70000));
+```
+
+```text
+asli: -20000
+tambal gejala: 0
+akar masalah: 0
+```
+
+Kedua perbaikan menghasilkan nol untuk kasus ini, jadi tes yang hanya mencoba satu kasus nggak membedakannya. Bedanya ada pada aturan: perbaikan akar membatasi voucher sampai sebesar subtotal, tapi tambalan hanya memotong hasil akhir. Perilaku keduanya berbeda saat voucher dipakai bersama aturan lain, misalnya sisa voucher yang harus dicatat.
+
+## Minta tes yang gagal dulu
+
+Aturan yang paling berguna: sebelum memperbaiki, minta agent menulis tes yang gagal karena bug itu. Tes itu membuktikan bug direproduksi dan kemudian membuktikan perbaikan bekerja. Perbaikan tanpa tes yang gagal sebelumnya nggak terbukti apa-apa.
+
+## Waspadai putaran sia-sia
+
+Kalau agent mencoba perbaikan, gagal, lalu mencoba variasi serupa berulang kali, hentikan. Itu tanda ia kekurangan informasi atau salah paham masalahnya. Beri petunjuk baru, seperti hasil log atau batas ruang lingkup, atau mulai sesi baru dengan ringkasan yang bersih, daripada membiarkannya berputar.
+
+## Tinjau hasilnya
+
+Baca diff-nya. Cari perubahan di luar area bug, tes yang dilonggarkan supaya lulus, dan penanganan error yang menelan kegagalan. Perbaikan yang baik biasanya kecil dan terfokus.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cek tiga hal sebelum menerima perbaikan: ada tes baru yang gagal sebelum perbaikan dan lulus sesudahnya, `git diff` hanya menyentuh berkas yang berkaitan, dan nggak ada `try/catch` atau kondisi baru yang cuma menyembunyikan error.
+</Aside>
+
+## Ringkasan
+
+- Beri agent bukti (error, langkah reproduksi, harapan), bukan kesimpulan.
+- Minta hipotesis dan cara membuktikannya sebelum mengubah kode.
+- Bedakan tambalan gejala dari perbaikan akar masalah.
+- Wajibkan tes yang gagal dulu, hentikan putaran sia-sia, dan tinjau diff-nya.

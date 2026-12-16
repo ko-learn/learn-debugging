@@ -1,0 +1,115 @@
+---
+title: Kebocoran Memori
+description: Mengenali memori yang terus naik, penyebab umumnya di JavaScript seperti cache tanpa batas dan listener yang nggak dilepas, dan cara membuktikannya dengan pengukuran sederhana.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Aplikasi yang berjalan lancar selama berjam-jam lalu melambat dan akhirnya mati karena kehabisan memori hampir selalu punya kebocoran. Gejalanya bukan error, tapi grafik memori yang naik tanpa pernah turun.
+
+![Ilustrasi untuk bab Kebocoran Memori](../../../assets/chapter-art/kinds-memory-leaks.svg)
+
+## Apa itu kebocoran
+
+Di bahasa dengan pemulung memori seperti JavaScript, memori dibebaskan saat nggak ada lagi yang merujuknya. Kebocoran terjadi saat sesuatu masih merujuk data yang sebenarnya nggak dipakai lagi, sehingga pemulung nggak boleh membuangnya. Datanya nggak berguna tapi tetap hidup.
+
+## Penyebab pertama: cache tanpa batas
+
+Penyebab yang paling sering ialah `Map` atau objek yang terus bertambah dan nggak pernah dibuang isinya. Setiap permintaan baru menambah satu entri.
+
+```js
+const cache = new Map();
+
+function lookup(id) {
+  if (!cache.has(id)) {
+    cache.set(id, { id, payload: 'x'.repeat(100) });
+  }
+  return cache.get(id);
+}
+
+for (let id = 1; id <= 5000; id++) lookup(id);
+console.log('ukuran cache:', cache.size);
+```
+
+```text
+ukuran cache: 5000
+```
+
+Dengan id yang selalu baru, cache hanya tumbuh. Perbaikannya memberi batas: buang entri terlama saat sudah penuh.
+
+```js
+const MAX = 1000;
+const cache = new Map();
+
+function lookup(id) {
+  if (!cache.has(id)) {
+    if (cache.size >= MAX) {
+      const oldest = cache.keys().next().value;
+      cache.delete(oldest);
+    }
+    cache.set(id, { id, payload: 'x'.repeat(100) });
+  }
+  return cache.get(id);
+}
+
+for (let id = 1; id <= 5000; id++) lookup(id);
+console.log('ukuran cache:', cache.size);
+```
+
+```text
+ukuran cache: 1000
+```
+
+Ukurannya berhenti di 1000 berapa pun jumlah permintaannya. Aturan ini sederhana tapi menutup kebocoran terbesar.
+
+## Penyebab kedua: listener yang nggak dilepas
+
+Setiap kali kode memasang pendengar event tanpa melepasnya, pendengar itu, dan semua yang ditangkapnya, tetap hidup. Hal ini sering terjadi saat sebuah komponen dibuat berulang kali.
+
+```js
+import { EventEmitter } from 'node:events';
+
+const bus = new EventEmitter();
+bus.setMaxListeners(0);
+
+function openSession() {
+  const handler = () => {};
+  bus.on('tick', handler);
+  return () => bus.off('tick', handler);
+}
+
+for (let i = 0; i < 300; i++) openSession();
+console.log('listener tersisa:', bus.listenerCount('tick'));
+
+const closers = Array.from({ length: 300 }, () => openSession());
+closers.forEach((close) => close());
+console.log('setelah dilepas:', bus.listenerCount('tick') - 300);
+```
+
+```text
+listener tersisa: 300
+setelah dilepas: 0
+```
+
+Tiga ratus sesi pertama nggak pernah melepas pendengarnya, sehingga tersisa 300. Sesi berikutnya memanggil fungsi pelepas, dan selisihnya kembali ke nol. Pasangkan setiap `on` dengan `off`.
+
+## Membuktikan dengan pengukuran
+
+Jangan menebak. Ukur pemakaian memori di beberapa titik waktu dengan beban yang sama. Kalau angkanya naik terus walau beban stabil, kebocoran terbukti. Di Node, `process.memoryUsage().heapUsed` memberi angkanya, dan alat snapshot heap di inspector menunjukkan objek apa yang menumpuk.
+
+## Pola lain
+
+Variabel global yang menampung data, timer yang nggak dihentikan, dan closure yang menangkap objek besar juga sering jadi penyebab. Cara mencarinya sama: bandingkan dua snapshot dan lihat objek yang bertambah.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent menambah cache, minta batas ukuran atau masa berlaku. Kalau ia memasang listener atau timer, cari pasangan pelepasnya. Minta bukti berupa angka memori sebelum dan sesudah perbaikan, bukan sekadar klaim.
+</Aside>
+
+## Ringkasan
+
+- Kebocoran berarti data yang nggak dipakai masih dirujuk, jadi nggak bisa dibuang pemulung.
+- Penyebab umum: cache tanpa batas, listener dan timer yang nggak dilepas, dan variabel global.
+- Beri batas pada cache dan pasangkan setiap `on` dengan `off`.
+- Buktikan dengan pengukuran memori di beberapa titik waktu, bukan tebakan.

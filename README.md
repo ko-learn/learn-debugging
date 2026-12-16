@@ -24,11 +24,11 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 | Folder | Topics |
 |---|---|
 | `getting-started/` | Pola Pikir Debugging, Membaca Stack Trace |
-| `logs/` | Log yang Berguna, Debugger Node |
+| `logs/` | Log yang Berguna, Debugger Node, Membaca Log Produksi |
 | `isolate/` | Reproduksi Minimal, Mencari Commit Pemicu dengan git bisect |
-| `kinds/` | Bug Async dan Race Condition, Bug Data dan Nilai Batas |
-| `review/` | Membaca Diff untuk Mencari Penyebab, Curiga pada Kode Buatan AI |
-| `discipline/` | Menulis Bug Report untuk Agent, Tes Regresi |
+| `kinds/` | Bug Async dan Race Condition, Bug Data dan Nilai Batas, Kebocoran Memori |
+| `review/` | Membaca Diff untuk Mencari Penyebab, Curiga pada Kode Buatan AI, Debugging Bersama AI Agent |
+| `discipline/` | Menulis Bug Report untuk Agent, Tes Regresi, Satu Perubahan dalam Satu Waktu |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

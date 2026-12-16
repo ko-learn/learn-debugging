@@ -1,0 +1,97 @@
+---
+title: Membaca Log Produksi
+description: Menyaring log yang besar dengan cepat lewat pencarian waktu, id permintaan, dan hitungan error, serta mencari pola sebelum membaca baris satu per satu.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Log produksi bisa berisi jutaan baris, dan masalahmu mungkin cuma tiga di antaranya. Membaca dari atas ke bawah nggak masuk akal. Kuncinya menyaring cepat, lalu membaca sedikit baris dengan teliti.
+
+![Ilustrasi untuk bab Membaca Log Produksi](../../../assets/chapter-art/logs-reading-production-logs.svg)
+
+## Mulai dari waktu
+
+Hampir semua masalah punya waktu: pengguna melapor jam tertentu, atau grafik error naik pada menit tertentu. Persempit jendela waktu dulu. Log di luar jendela itu hanya noise.
+
+## Contoh log
+
+Kita buat log kecil dengan beberapa permintaan, lalu menyaringnya dengan perintah shell yang sama seperti di server.
+
+```bash
+cat > app.log <<'EOF'
+10:01:02 INFO  req=a1 GET /produk 200 41ms
+10:01:03 INFO  req=a2 GET /produk 200 38ms
+10:01:05 ERROR req=a3 POST /bayar 500 1203ms db timeout
+10:01:06 INFO  req=a4 GET /produk 200 40ms
+10:01:08 ERROR req=a5 POST /bayar 500 1190ms db timeout
+10:01:09 WARN  req=a6 GET /keranjang 200 980ms slow
+EOF
+grep -c ERROR app.log
+```
+
+```text
+2
+```
+
+Dua error dari enam baris. Hitungan menjawab pertanyaan pertama: seberapa parah. Sekarang lihat di mana.
+
+## Cari pola, bukan baris
+
+Setelah tahu ada error, kelompokkan menurut sesuatu yang bisa menunjukkan penyebab, seperti endpoint atau pesan.
+
+```bash
+grep ERROR app.log | awk '{print $5}' | sort | uniq -c
+```
+
+```text
+      2 /bayar
+```
+
+Semua error ada di `/bayar`, dan pesannya sama: `db timeout`. Itu petunjuk yang jauh lebih berguna daripada membaca dua baris itu terpisah. Sebuah pola menunjuk ke penyebab bersama, bukan kebetulan.
+
+## Ikuti satu permintaan
+
+Kalau log punya id permintaan, seperti `req=a3` di contoh, cari semua baris dengan id itu untuk melihat perjalanan satu permintaan dari awal sampai akhir.
+
+```bash
+grep 'req=a3' app.log
+```
+
+```text
+10:01:05 ERROR req=a3 POST /bayar 500 1203ms db timeout
+```
+
+Di sistem nyata, satu id biasanya muncul di banyak baris dari beberapa layanan, dan menyatukannya menunjukkan di mana permintaan melambat atau gagal. Karena itu id permintaan layak ada di setiap baris log.
+
+## Lihat konteks di sekitar
+
+Baris error sering baru separuh cerita. Baris sebelum dan sesudahnya menunjukkan apa yang terjadi di sekitarnya. Opsi `-B` dan `-A` pada `grep` menampilkan baris sebelum dan sesudah.
+
+```bash
+grep -B1 -A1 'req=a5' app.log
+```
+
+```text
+10:01:06 INFO  req=a4 GET /produk 200 40ms
+10:01:08 ERROR req=a5 POST /bayar 500 1190ms db timeout
+10:01:09 WARN  req=a6 GET /keranjang 200 980ms slow
+```
+
+Kamu melihat bahwa permintaan sehat (`a4`) tepat sebelum error, dan peringatan lambat (`a6`) tepat sesudahnya. Dalam kasus nyata, konteks seperti itu bisa menunjukkan lonjakan beban atau deploy yang baru terjadi.
+
+## Dari log ke hipotesis
+
+Tujuan membaca log ialah menghasilkan hipotesis yang bisa diuji: "pembayaran gagal karena koneksi database habis". Lalu buktikan dengan sumber lain, seperti metrik koneksi, bukan hanya log.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent diminta menganalisis log, minta ia menunjukkan perintah penyaringnya dan hitungan yang dihasilkan, bukan hanya kesimpulan. Verifikasi dengan menjalankan perintah yang sama dan membaca beberapa baris mentah sendiri.
+</Aside>
+
+## Ringkasan
+
+- Persempit jendela waktu dulu, lalu hitung error untuk tahu seberapa parah.
+- Kelompokkan error menurut endpoint atau pesan untuk menemukan pola.
+- Ikuti satu permintaan lewat id-nya untuk melihat perjalanannya.
+- Lihat baris di sekitar error dan ubah temuan menjadi hipotesis yang diuji dengan sumber lain.

@@ -1,0 +1,75 @@
+---
+title: Satu Perubahan dalam Satu Waktu
+description: Kenapa mengubah banyak hal sekaligus menggagalkan penyelidikan, cara menjaga eksperimen tetap bersih dengan catatan, dan kebiasaan membatalkan percobaan yang nggak berhasil.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Saat frustrasi, godaan terbesar ialah mengubah lima hal sekaligus lalu berharap salah satunya mujarab. Kalau bug hilang, kamu nggak tahu mana yang memperbaikinya. Kalau bug tetap ada, kamu nggak tahu apakah salah satunya justru memperburuk keadaan.
+
+![Ilustrasi untuk bab Satu Perubahan dalam Satu Waktu](../../../assets/chapter-art/discipline-one-change-at-a-time.svg)
+
+## Kenapa satu per satu
+
+Debugging itu eksperimen, dan eksperimen yang bersih mengubah satu variabel per percobaan. Dengan begitu setiap hasil punya satu penjelasan. Mengubah banyak hal membuatmu kehilangan hubungan sebab dan akibat, dan sering meninggalkan perubahan yang sebenarnya nggak perlu di kode.
+
+## Contoh yang membingungkan
+
+Anggap fungsi total keranjang memberi hasil salah. Ada tiga dugaan: harga bertipe string, diskon dihitung dua kali, dan pembulatan terlalu dini. Kita uji satu per satu pada data yang sama.
+
+```js
+const cart = [
+  { name: 'A', price: '10000', qty: 2 },
+  { name: 'B', price: 5000, qty: 1 },
+];
+
+function totalBuggy(items) {
+  return items.reduce((sum, i) => sum + i.price * i.qty, 0);
+}
+console.log('asli:', totalBuggy(cart));
+
+function totalFixedTypes(items) {
+  return items.reduce((sum, i) => sum + Number(i.price) * i.qty, 0);
+}
+console.log('perubahan 1 (tipe harga):', totalFixedTypes(cart));
+```
+
+```text
+asli: 25000
+perubahan 1 (tipe harga): 25000
+```
+
+Hasil asli 25000 kebetulan benar karena `'10000' * 2` mengubah string menjadi angka secara otomatis. Dugaan pertama ternyata bukan penyebabnya, dan karena kita hanya mengubah satu hal, kita tahu pasti itu bukan penyebab. Kalau kita sekaligus mengubah dua hal lain, kesimpulan sepasti ini nggak mungkin.
+
+## Catat tiap percobaan
+
+Tulis catatan singkat: apa yang diubah, apa yang diharapkan, apa yang terjadi. Catatan kecil mencegah mengulang percobaan yang sama dan membantu orang lain, atau agent, melanjutkan.
+
+```text title="Catatan"
+1. Ubah tipe harga ke Number -> total tetap 25000. Bukan penyebab.
+2. Matikan diskon -> total 25000. Bukan penyebab.
+3. Kurangi data jadi 1 item -> total benar. Penyebab ada di interaksi 2 item.
+```
+
+Catatan di atas langsung mengerucut: masalahnya muncul hanya dengan dua item, jadi cari yang terjadi saat menjumlahkan lebih dari satu.
+
+## Batalkan yang gagal
+
+Setelah percobaan gagal, kembalikan perubahannya sebelum mencoba hal berikutnya. Kalau nggak, sisa percobaan lama menumpuk dan menjadi bug baru. Dengan Git, cukup `git restore` atau `git stash` untuk kembali ke keadaan bersih. Lakukan percobaan di cabang atau di perubahan yang belum di-commit supaya mudah dibatalkan.
+
+## Kapan boleh mengubah banyak
+
+Setelah kamu paham penyebabnya, memperbaiki beberapa hal sekaligus boleh. Aturan satu perubahan berlaku selama kamu masih mencari. Saat menyelidiki, disiplin. Saat memperbaiki yang sudah dipahami, lebih bebas, tapi tetap dibuktikan dengan tes.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent sering menumpuk beberapa "perbaikan" dalam satu putaran. Minta ia mengubah satu hal, menjalankan tes, dan melaporkan hasilnya sebelum lanjut. Periksa `git diff` akhir untuk perubahan yang nggak berkaitan dengan akar masalah.
+</Aside>
+
+## Ringkasan
+
+- Ubah satu hal per percobaan supaya hasilnya punya satu penjelasan.
+- Catat apa yang diubah, diharapkan, dan terjadi, supaya nggak mengulang.
+- Batalkan percobaan yang gagal sebelum lanjut agar sisa kodenya bersih.
+- Setelah penyebab dipahami, perbaikan boleh mencakup beberapa perubahan, dibuktikan dengan tes.

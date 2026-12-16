@@ -19,9 +19,9 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>12</strong><span>bab pendek</span></div>
+	<div><strong>16</strong><span>bab pendek</span></div>
 	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>23</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>31</strong><span>blok kode untuk dicoba</span></div>
 </div>
 
 ## Isi materi
@@ -50,15 +50,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="logs" data-total="2">
+<section class="chap" data-section="logs" data-total="3">
 <img class="chap__art" src="sections/logs.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Log dan Debugger
 
 <p class="chap__desc">Log yang berguna dan debugger bawaan Node.js.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Log dan Debugger">
 <form method="dialog" class="chap__dialog-head"><strong>Log dan Debugger</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -66,6 +66,7 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="logs/useful-logs/" title="Menulis log yang membantu mencari bug, dengan level, konteks, dan format terstruktur, serta menghindari log yang membocorkan rahasia atau membanjiri keluaran.">Log yang Berguna</a><small>3 mnt</small></li>
 <li><a href="logs/node-debugger/" title="Memakai debugger Node untuk menghentikan program di titik tertentu, melihat nilai variabel, dan melangkah baris demi baris, sebagai pengganti tumpukan console.log.">Debugger Node</a><small>4 mnt</small></li>
+<li><a href="logs/reading-production-logs/" title="Menyaring log yang besar dengan cepat lewat pencarian waktu, id permintaan, dan hitungan error, serta mencari pola sebelum membaca baris satu per satu.">Membaca Log Produksi</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -94,15 +95,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="kinds" data-total="2">
+<section class="chap" data-section="kinds" data-total="3">
 <img class="chap__art" src="sections/kinds.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Jenis Bug
 
 <p class="chap__desc">Bug async, race, data, dan batas.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Jenis Bug">
 <form method="dialog" class="chap__dialog-head"><strong>Jenis Bug</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -110,21 +111,22 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="kinds/async-race/" title="Mengenali bug yang bergantung pada urutan dan waktu, seperti await yang terlupa, hasil yang tertimpa, dan balapan antar permintaan, serta cara mereproduksinya secara deterministik.">Bug Async dan Race Condition</a><small>3 mnt</small></li>
 <li><a href="kinds/data-boundaries/" title="Mencari bug di tepi data, seperti array kosong, off-by-one, null, zona waktu, dan teks yang terlihat angka, dengan daftar nilai batas yang selalu layak diuji.">Bug Data dan Nilai Batas</a><small>4 mnt</small></li>
+<li><a href="kinds/memory-leaks/" title="Mengenali memori yang terus naik, penyebab umumnya di JavaScript seperti cache tanpa batas dan listener yang nggak dilepas, dan cara membuktikannya dengan pengukuran sederhana.">Kebocoran Memori</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="review" data-total="2">
+<section class="chap" data-section="review" data-total="3">
 <img class="chap__art" src="sections/review.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Meninjau Kode
 
 <p class="chap__desc">Membaca diff dan mencurigai kode buatan AI.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Meninjau Kode">
 <form method="dialog" class="chap__dialog-head"><strong>Meninjau Kode</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -132,28 +134,30 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="review/reading-diffs/" title="Memakai git diff, git log -p, dan git blame untuk menelusuri perubahan yang menyebabkan bug, dan membaca hunk dengan fokus pada apa yang dihapus dan apa penggantinya.">Membaca Diff untuk Mencari Penyebab</a><small>3 mnt</small></li>
 <li><a href="review/suspecting-ai-code/" title="Bug khas kode buatan AI, seperti API yang diada-adakan, tes yang hanya mencocokkan implementasi, penanganan error yang menelan masalah, dan cara memeriksa klaim agent dengan bukti.">Curiga pada Kode Buatan AI</a><small>4 mnt</small></li>
+<li><a href="review/debugging-with-agent/" title="Memberi agent informasi yang tepat untuk membantu menemukan bug, menjaga arah penyelidikannya, dan menolak perbaikan yang menutupi gejala tanpa menyentuh akar masalah.">Debugging Bersama AI Agent</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="discipline" data-total="2">
+<section class="chap" data-section="discipline" data-total="3">
 <img class="chap__art" src="sections/discipline.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Disiplin
 
 <p class="chap__desc">Bug report yang jelas dan tes regresi.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Disiplin">
 <form method="dialog" class="chap__dialog-head"><strong>Disiplin</strong><button type="submit" aria-label="Tutup">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="discipline/bug-report-for-agent/" title="Menyusun laporan bug yang bisa dikerjakan agent dengan benar, berisi langkah reproduksi, hasil nyata dan harapan, lingkungan, dan batas perubahan, plus pemeriksa kelengkapan sederhana.">Menulis Bug Report untuk Agent</a><small>3 mnt</small></li>
+<li><a href="discipline/bug-report-for-agent/" title="Menyusun laporan bug yang bisa dikerjakan agent dengan benar, berisi langkah reproduksi, hasil nyata dan harapan, lingkungan, dan batas perubahan, plus pemeriksa kelengkapan sederhana.">Menulis Bug Report untuk Agent</a><small>4 mnt</small></li>
 <li><a href="discipline/regression-tests/" title="Mengunci bug yang sudah diperbaiki dengan tes regresi, menulis tes yang gagal dulu sebelum perbaikan, dan memakai node:test untuk memastikan bug yang sama nggak kembali.">Tes Regresi</a><small>3 mnt</small></li>
+<li><a href="discipline/one-change-at-a-time/" title="Kenapa mengubah banyak hal sekaligus menggagalkan penyelidikan, cara menjaga eksperimen tetap bersih dengan catatan, dan kebiasaan membatalkan percobaan yang nggak berhasil.">Satu Perubahan dalam Satu Waktu</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -190,11 +194,11 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 <ol class="path">
 <li><strong>Mulai</strong><span><a href="getting-started/mindset/">Pola Pikir Debugging</a><a href="getting-started/stack-traces/">Membaca Stack Trace</a></span></li>
-<li><strong>Log dan Debugger</strong><span><a href="logs/useful-logs/">Log yang Berguna</a><a href="logs/node-debugger/">Debugger Node</a></span></li>
+<li><strong>Log dan Debugger</strong><span><a href="logs/useful-logs/">Log yang Berguna</a><a href="logs/node-debugger/">Debugger Node</a><a href="logs/reading-production-logs/">Membaca Log Produksi</a></span></li>
 <li><strong>Isolasi</strong><span><a href="isolate/minimal-repro/">Reproduksi Minimal</a><a href="isolate/git-bisect/">Mencari Commit Pemicu dengan git bisect</a></span></li>
-<li><strong>Jenis Bug</strong><span><a href="kinds/async-race/">Bug Async dan Race Condition</a><a href="kinds/data-boundaries/">Bug Data dan Nilai Batas</a></span></li>
-<li><strong>Meninjau Kode</strong><span><a href="review/reading-diffs/">Membaca Diff untuk Mencari Penyebab</a><a href="review/suspecting-ai-code/">Curiga pada Kode Buatan AI</a></span></li>
-<li><strong>Disiplin</strong><span><a href="discipline/bug-report-for-agent/">Menulis Bug Report untuk Agent</a><a href="discipline/regression-tests/">Tes Regresi</a></span></li>
+<li><strong>Jenis Bug</strong><span><a href="kinds/async-race/">Bug Async dan Race Condition</a><a href="kinds/data-boundaries/">Bug Data dan Nilai Batas</a><a href="kinds/memory-leaks/">Kebocoran Memori</a></span></li>
+<li><strong>Meninjau Kode</strong><span><a href="review/reading-diffs/">Membaca Diff untuk Mencari Penyebab</a><a href="review/suspecting-ai-code/">Curiga pada Kode Buatan AI</a><a href="review/debugging-with-agent/">Debugging Bersama AI Agent</a></span></li>
+<li><strong>Disiplin</strong><span><a href="discipline/bug-report-for-agent/">Menulis Bug Report untuk Agent</a><a href="discipline/regression-tests/">Tes Regresi</a><a href="discipline/one-change-at-a-time/">Satu Perubahan dalam Satu Waktu</a></span></li>
 </ol>
 
 ## Cara belajar di sini
