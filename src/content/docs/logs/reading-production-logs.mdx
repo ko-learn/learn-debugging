@@ -41,6 +41,8 @@ Dua error dari enam baris. Hitungan menjawab pertanyaan pertama: seberapa parah.
 
 Setelah tahu ada error, kelompokkan menurut sesuatu yang bisa menunjukkan penyebab, seperti endpoint atau pesan.
 
+![Alur menyaring log](../../../assets/diagrams/log-funnel.svg)
+
 ```bash
 grep ERROR app.log | awk '{print $5}' | sort | uniq -c
 ```

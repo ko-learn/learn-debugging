@@ -1,0 +1,54 @@
+<svg width="1150pt" height="707pt"
+ viewBox="0.00 0.00 1150.00 707.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 677.89)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="546.39" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Satu variabel per percobaan</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M131.63,-381.35C131.63,-381.35 11.94,-381.35 11.94,-381.35 5.94,-381.35 -0.06,-375.35 -0.06,-369.35 -0.06,-369.35 -0.06,-314.15 -0.06,-314.15 -0.06,-308.15 5.94,-302.15 11.94,-302.15 11.94,-302.15 131.63,-302.15 131.63,-302.15 137.63,-302.15 143.63,-308.15 143.63,-314.15 143.63,-314.15 143.63,-369.35 143.63,-369.35 143.63,-375.35 137.63,-381.35 131.63,-381.35"/>
+<text xml:space="preserve" text-anchor="middle" x="71.79" y="-332.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Dugaan</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M357.39,-399.35C357.39,-399.35 210.18,-399.35 210.18,-399.35 204.18,-399.35 198.18,-393.35 198.18,-387.35 198.18,-387.35 198.18,-296.15 198.18,-296.15 198.18,-290.15 204.18,-284.15 210.18,-284.15 210.18,-284.15 357.39,-284.15 357.39,-284.15 363.39,-284.15 369.39,-290.15 369.39,-296.15 369.39,-296.15 369.39,-387.35 369.39,-387.35 369.39,-393.35 363.39,-399.35 357.39,-399.35"/>
+<text xml:space="preserve" text-anchor="middle" x="283.79" y="-350.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Ubah satu</text>
+<text xml:space="preserve" text-anchor="middle" x="283.79" y="-314.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">hal</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#9b273a" stroke-width="3" d="M145.06,-341.75C156.56,-341.75 168.64,-341.75 180.67,-341.75"/>
+<polygon fill="#9b273a" stroke="#9b273a" stroke-width="3" points="180.45,-345.95 192.45,-341.75 180.45,-337.55 180.45,-345.95"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M606.88,-381.35C606.88,-381.35 434.69,-381.35 434.69,-381.35 428.69,-381.35 422.69,-375.35 422.69,-369.35 422.69,-369.35 422.69,-314.15 422.69,-314.15 422.69,-308.15 428.69,-302.15 434.69,-302.15 434.69,-302.15 606.88,-302.15 606.88,-302.15 612.88,-302.15 618.88,-308.15 618.88,-314.15 618.88,-314.15 618.88,-369.35 618.88,-369.35 618.88,-375.35 612.88,-381.35 606.88,-381.35"/>
+<text xml:space="preserve" text-anchor="middle" x="520.79" y="-332.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Jalankan tes</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#9b273a" stroke-width="3" d="M370.62,-341.75C381.85,-341.75 393.5,-341.75 405.11,-341.75"/>
+<polygon fill="#9b273a" stroke="#9b273a" stroke-width="3" points="404.91,-345.95 416.91,-341.75 404.91,-337.55 404.91,-345.95"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M838.72,-381.35C838.72,-381.35 684.85,-381.35 684.85,-381.35 678.85,-381.35 672.85,-375.35 672.85,-369.35 672.85,-369.35 672.85,-314.15 672.85,-314.15 672.85,-308.15 678.85,-302.15 684.85,-302.15 684.85,-302.15 838.72,-302.15 838.72,-302.15 844.72,-302.15 850.72,-308.15 850.72,-314.15 850.72,-314.15 850.72,-369.35 850.72,-369.35 850.72,-375.35 844.72,-381.35 838.72,-381.35"/>
+<text xml:space="preserve" text-anchor="middle" x="761.79" y="-332.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Catat hasil</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#9b273a" stroke-width="3" d="M620.38,-341.75C631.91,-341.75 643.72,-341.75 655.34,-341.75"/>
+<polygon fill="#9b273a" stroke="#9b273a" stroke-width="3" points="655.07,-345.95 667.07,-341.75 655.07,-337.55 655.07,-345.95"/>
+</g>
+<g id="node5" class="node">
+<title>n4</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M1080.7,-399.35C1080.7,-399.35 916.87,-399.35 916.87,-399.35 910.87,-399.35 904.87,-393.35 904.87,-387.35 904.87,-387.35 904.87,-296.15 904.87,-296.15 904.87,-290.15 910.87,-284.15 916.87,-284.15 916.87,-284.15 1080.7,-284.15 1080.7,-284.15 1086.7,-284.15 1092.7,-290.15 1092.7,-296.15 1092.7,-296.15 1092.7,-387.35 1092.7,-387.35 1092.7,-393.35 1086.7,-399.35 1080.7,-399.35"/>
+<text xml:space="preserve" text-anchor="middle" x="998.79" y="-350.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Batalkan</text>
+<text xml:space="preserve" text-anchor="middle" x="998.79" y="-314.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">kalau gagal</text>
+</g>
+<g id="edge4" class="edge">
+<title>n3&#45;&gt;n4</title>
+<path fill="none" stroke="#9b273a" stroke-width="3" d="M851.96,-341.75C863.44,-341.75 875.29,-341.75 887.06,-341.75"/>
+<polygon fill="#9b273a" stroke="#9b273a" stroke-width="3" points="887.04,-345.95 899.04,-341.75 887.04,-337.55 887.04,-345.95"/>
+</g>
+</g>
+</svg>

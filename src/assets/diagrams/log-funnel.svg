@@ -1,0 +1,54 @@
+<svg width="1183pt" height="725pt"
+ viewBox="0.00 0.00 1183.00 725.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 696.19)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="562.66" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Dari banyak baris ke satu dugaan yang bisa diuji</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M128.5,-408.5C128.5,-408.5 12.14,-408.5 12.14,-408.5 6.14,-408.5 0.14,-402.5 0.14,-396.5 0.14,-396.5 0.14,-305.3 0.14,-305.3 0.14,-299.3 6.14,-293.3 12.14,-293.3 12.14,-293.3 128.5,-293.3 128.5,-293.3 134.5,-293.3 140.5,-299.3 140.5,-305.3 140.5,-305.3 140.5,-396.5 140.5,-396.5 140.5,-402.5 134.5,-408.5 128.5,-408.5"/>
+<text xml:space="preserve" text-anchor="middle" x="70.32" y="-359.9" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Jendela</text>
+<text xml:space="preserve" text-anchor="middle" x="70.32" y="-323.9" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">waktu</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M382.08,-390.5C382.08,-390.5 206.56,-390.5 206.56,-390.5 200.56,-390.5 194.56,-384.5 194.56,-378.5 194.56,-378.5 194.56,-323.3 194.56,-323.3 194.56,-317.3 200.56,-311.3 206.56,-311.3 206.56,-311.3 382.08,-311.3 382.08,-311.3 388.08,-311.3 394.08,-317.3 394.08,-323.3 394.08,-323.3 394.08,-378.5 394.08,-378.5 394.08,-384.5 388.08,-390.5 382.08,-390.5"/>
+<text xml:space="preserve" text-anchor="middle" x="294.32" y="-341.9" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hitung error</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#9b273a" stroke-width="3" d="M141.87,-350.9C153.13,-350.9 165.03,-350.9 177.02,-350.9"/>
+<polygon fill="#9b273a" stroke="#9b273a" stroke-width="3" points="176.82,-355.1 188.82,-350.9 176.82,-346.7 176.82,-355.1"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M656.5,-390.5C656.5,-390.5 460.14,-390.5 460.14,-390.5 454.14,-390.5 448.14,-384.5 448.14,-378.5 448.14,-378.5 448.14,-323.3 448.14,-323.3 448.14,-317.3 454.14,-311.3 460.14,-311.3 460.14,-311.3 656.5,-311.3 656.5,-311.3 662.5,-311.3 668.5,-317.3 668.5,-323.3 668.5,-323.3 668.5,-378.5 668.5,-378.5 668.5,-384.5 662.5,-390.5 656.5,-390.5"/>
+<text xml:space="preserve" text-anchor="middle" x="558.32" y="-341.9" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Kelompokkan</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#9b273a" stroke-width="3" d="M395.49,-350.9C406.88,-350.9 418.6,-350.9 430.28,-350.9"/>
+<polygon fill="#9b273a" stroke="#9b273a" stroke-width="3" points="430.18,-355.1 442.18,-350.9 430.18,-346.7 430.18,-355.1"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M895.99,-408.5C895.99,-408.5 734.65,-408.5 734.65,-408.5 728.65,-408.5 722.65,-402.5 722.65,-396.5 722.65,-396.5 722.65,-305.3 722.65,-305.3 722.65,-299.3 728.65,-293.3 734.65,-293.3 734.65,-293.3 895.99,-293.3 895.99,-293.3 901.99,-293.3 907.99,-299.3 907.99,-305.3 907.99,-305.3 907.99,-396.5 907.99,-396.5 907.99,-402.5 901.99,-408.5 895.99,-408.5"/>
+<text xml:space="preserve" text-anchor="middle" x="815.32" y="-359.9" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Ikuti satu</text>
+<text xml:space="preserve" text-anchor="middle" x="815.32" y="-323.9" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">permintaan</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#9b273a" stroke-width="3" d="M669.68,-350.9C681.39,-350.9 693.3,-350.9 705,-350.9"/>
+<polygon fill="#9b273a" stroke="#9b273a" stroke-width="3" points="704.82,-355.1 716.82,-350.9 704.82,-346.7 704.82,-355.1"/>
+</g>
+<g id="node5" class="node">
+<title>n4</title>
+<path fill="#f8e2e6" stroke="#9b273a" stroke-width="3" d="M1113.19,-390.5C1113.19,-390.5 973.45,-390.5 973.45,-390.5 967.45,-390.5 961.45,-384.5 961.45,-378.5 961.45,-378.5 961.45,-323.3 961.45,-323.3 961.45,-317.3 967.45,-311.3 973.45,-311.3 973.45,-311.3 1113.19,-311.3 1113.19,-311.3 1119.19,-311.3 1125.19,-317.3 1125.19,-323.3 1125.19,-323.3 1125.19,-378.5 1125.19,-378.5 1125.19,-384.5 1119.19,-390.5 1113.19,-390.5"/>
+<text xml:space="preserve" text-anchor="middle" x="1043.32" y="-341.9" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hipotesis</text>
+</g>
+<g id="edge4" class="edge">
+<title>n3&#45;&gt;n4</title>
+<path fill="none" stroke="#9b273a" stroke-width="3" d="M909.22,-350.9C920.72,-350.9 932.51,-350.9 944.09,-350.9"/>
+<polygon fill="#9b273a" stroke="#9b273a" stroke-width="3" points="943.73,-355.1 955.73,-350.9 943.73,-346.7 943.73,-355.1"/>
+</g>
+</g>
+</svg>
