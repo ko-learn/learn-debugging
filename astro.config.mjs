@@ -13,7 +13,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Learn Debugging',
-			description: "Learn debugging in English: reading stack traces, logs, the debugger, minimal reproduction, git bisect, async bugs, and how to be suspicious of AI-written code.",
+			description: "Learn debugging: reading stack traces, logs, the debugger, minimal reproduction, git bisect, async bugs, and how to be suspicious of AI-written code.",
 			defaultLocale: 'root',
 			locales: { root: { label: 'English', lang: 'en' } },
 			lastUpdated: false,

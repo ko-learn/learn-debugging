@@ -1,6 +1,6 @@
 # Learn Debugging
 
-An English-language website: Mencari dan memperbaiki bug. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
+An English-language website: Finding and fixing bugs. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The site is published at https://ko-learn.github.io/learn-debugging/.
 
