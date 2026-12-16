@@ -1,0 +1,75 @@
+---
+title: Bug Data dan Nilai Batas
+description: Mencari bug di tepi data, seperti array kosong, off-by-one, null, zona waktu, dan teks yang terlihat angka, dengan daftar nilai batas yang selalu layak diuji.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Banyak bug nggak muncul di data yang biasa, tapi di tepinya: kosong, satu, nol, maksimum, atau bentuk yang nggak diduga. Kebiasaan menguji tepi menangkap sebagian besar bug sebelum pengguna menemukannya.
+
+## Kosong, satu, banyak
+
+Tiga ukuran koleksi selalu layak diuji. Kosong menangkap pembagian dengan nol dan akses elemen pertama yang nggak ada. Satu menangkap kesalahan yang hanya muncul saat ada pasangan. Banyak menangkap batas ukuran. Fungsi rata-rata berikut tampak benar, sampai diberi masukan di tepi.
+
+```js
+function average(numbers) {
+  return numbers.reduce((sum, n) => sum + n, 0) / numbers.length;
+}
+function lastItem(items) {
+  return items[items.length];
+}
+
+console.log(average([4, 6]));
+console.log(average([]));
+console.log(lastItem(['a', 'b', 'c']));
+console.log([1, 2, 3].slice(-1)[0], [].at(-1));
+```
+
+```text
+5
+NaN
+undefined
+3 undefined
+```
+
+`average([])` menghasilkan `NaN` karena nol dibagi nol, dan hasil itu menyebar diam-diam ke perhitungan berikutnya. `lastItem` mengembalikan `undefined` karena indeks terakhir sebenarnya `length - 1`, kesalahan off-by-one klasik. Method `.at(-1)` menghindari perhitungan itu dan aman pada array kosong.
+
+## Tipe yang menyamar
+
+Data dari luar sering datang sebagai teks walau tampak seperti angka: nilai formulir, parameter URL, kolom CSV. Operator `+` pada teks menyambung, bukan menjumlah. Pembandingan teks juga berbeda dari angka, karena sebagai teks, '10' dianggap lebih kecil dari '9'.
+
+```js
+const fromForm = { qty: '3', price: '1000' };
+console.log(fromForm.qty + fromForm.price);
+console.log(Number(fromForm.qty) * Number(fromForm.price));
+console.log('10' < '9', 10 < 9);
+console.log(Number(''), Number(' '), Number(null), Number(undefined), Number('1,5'));
+```
+
+```text
+31000
+3000
+true false
+0 0 0 NaN NaN
+```
+
+Perhatikan baris terakhir: teks kosong dan `null` berubah jadi 0 tanpa keluhan, dan `undefined` dan format desimal Indonesia (`'1,5'`) menjadi `NaN`. Validasi di perbatasan, tempat data masuk, mencegah semua kejutan itu menyebar jauh ke dalam program.
+
+## Waktu dan zona
+
+Tanggal ialah sumber bug batas yang terkenal. `new Date('2026-12-31')` ditafsirkan sebagai UTC, tapi `new Date('2026-12-31T00:00:00')` ditafsirkan di zona lokal. Pada zona yang tertinggal dari UTC, yang pertama bisa tampil sebagai tanggal sehari sebelumnya. Simpan waktu dalam UTC dan ubah ke zona lokal hanya saat ditampilkan.
+
+Beberapa kebiasaan membantu menangkap bug semacam ini lebih awal. Tulis tes untuk setiap fungsi yang menerima koleksi, dan tambahkan kasus kosong sebelum kasus biasa. Saat membaca kode buatan agent, cari tempat yang membagi dengan panjang, mengambil elemen pertama atau terakhir, atau mengurai teks menjadi angka, karena di sanalah bug tepi paling sering bersembunyi. Daftar nilai batas yang layak selalu dicoba: kosong, satu elemen, nol, negatif, angka sangat besar, teks panjang, karakter khusus atau emoji, `null`, dan `undefined`. Menjalankan daftar itu pada setiap fungsi baru hanya butuh beberapa menit.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent menulis tes, periksa apakah ada tes untuk masukan kosong, satu elemen, dan nilai batas. Tes yang hanya memakai data contoh yang rapi nggak menangkap bug tepi. Minta tambahan tes dengan daftar di atas, lalu lihat mana yang gagal.
+</Aside>
+
+## Ringkasan
+
+- Uji tepi data: kosong, satu, banyak, nol, negatif, dan sangat besar.
+- Off-by-one dan pembagian dengan nol ialah bug tepi yang paling umum.
+- Data dari luar sering berupa teks, jadi ubah dan validasi di tempat data masuk.
+- Simpan waktu dalam UTC dan ubah ke zona lokal hanya saat ditampilkan.

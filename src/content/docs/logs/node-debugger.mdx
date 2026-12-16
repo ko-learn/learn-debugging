@@ -1,0 +1,71 @@
+---
+title: Debugger Node
+description: Memakai debugger Node untuk menghentikan program di titik tertentu, melihat nilai variabel, dan melangkah baris demi baris, sebagai pengganti tumpukan console.log.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Log memberi tahu apa yang terjadi, tapi hanya di tempat yang kamu pasangi lebih dulu. Debugger membalik arahnya: program berhenti di titik yang kamu pilih, dan kamu bebas melihat apa saja di sana. Untuk bug yang membingungkan, itu sering lebih cepat.
+
+## Menjalankan dengan inspector
+
+Node punya debugger bawaan. Perintah `node --inspect-brk file.js` menjalankan program dan langsung berhenti di baris pertama, menunggu klien debugger. Klien paling mudah ialah VS Code (tombol Run and Debug) atau halaman `chrome://inspect` di Chrome. Dari sana kamu bisa memasang breakpoint dengan mengklik nomor baris.
+
+Cara tercepat untuk berhenti di titik tertentu ialah menulis pernyataan `debugger;` di kode. Pernyataan itu nggak berefek bila debugger nggak terpasang, dan menghentikan program bila terpasang. Ingat menghapusnya sebelum commit.
+
+```bash title="Terminal"
+node --inspect-brk server.js
+```
+
+```text title="Output"
+Debugger listening on ws://127.0.0.1:9229/3c1f2e4a-...
+For help, see: https://nodejs.org/en/docs/inspector
+```
+
+Contoh itu bergantung pada klien yang kamu pakai, jadi ditampilkan sebagai gambaran. Alamat `127.0.0.1` berarti debugger hanya bisa dijangkau dari mesinmu. Jangan pernah membukanya ke jaringan luar dengan `--inspect=0.0.0.0`, karena siapa pun yang terhubung bisa menjalankan kode di prosesmu.
+
+## Yang dilakukan saat berhenti
+
+Di titik henti, panel variabel menampilkan nilai lokal, dan panel call stack menunjukkan rantai pemanggilan. Kamu bisa mengetik ekspresi di konsol debugger untuk menguji dugaan, misalnya `items.length` atau `user.address`. Tiga tombol langkah penting: step over menjalankan satu baris dan melewati isi fungsi, step into masuk ke fungsi yang dipanggil, dan step out keluar dari fungsi sekarang. Continue melanjutkan sampai breakpoint berikutnya.
+
+Breakpoint bersyarat sangat berguna untuk loop panjang. Klik kanan nomor baris dan isi kondisi seperti `order.id === 42`, sehingga program hanya berhenti pada kasus yang kamu curigai.
+
+## Debugger tanpa antarmuka
+
+Untuk skrip kecil, ada juga cara tanpa klien: `node inspect file.js` membuka debugger di terminal dengan perintah teks seperti `n` (next), `s` (step), `c` (continue), dan `repl` untuk mengevaluasi ekspresi. Cara itu kikuk dibanding VS Code, tapi berguna di server yang hanya punya terminal.
+
+Di dalam kode, `console.table` dan `console.dir(obj, { depth: null })` sering cukup untuk memeriksa struktur bersarang tanpa debugger.
+
+```js
+const orders = [
+  { id: 1, customer: { name: 'Sari' }, items: [{ sku: 'A', qty: 2 }] },
+  { id: 2, customer: { name: 'Budi' }, items: [] },
+];
+console.table(orders.map((o) => ({ id: o.id, customer: o.customer.name, items: o.items.length })));
+console.dir(orders[0], { depth: null });
+```
+
+```text
+┌─────────┬────┬──────────┬───────┐
+│ (index) │ id │ customer │ items │
+├─────────┼────┼──────────┼───────┤
+│ 0       │ 1  │ 'Sari'   │ 1     │
+│ 1       │ 2  │ 'Budi'   │ 0     │
+└─────────┴────┴──────────┴───────┘
+{ id: 1, customer: { name: 'Sari' }, items: [ { sku: 'A', qty: 2 } ] }
+```
+
+Tabel meringkas banyak catatan dalam satu pandangan, dan `console.dir` dengan `depth: null` menampilkan seluruh objek tanpa dipotong jadi `[Object]`.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent jarang memakai debugger interaktif, jadi ia mengandalkan log. Kalau bug sulit, jalankan sendiri dengan `--inspect-brk` dan pasang breakpoint di titik yang agent curigai. Pastikan `debugger;` dan `console.log` sementara hilang dari diff sebelum commit.
+</Aside>
+
+## Ringkasan
+
+- `node --inspect-brk file.js` menghentikan program di awal dan menunggu klien debugger.
+- `debugger;` menghentikan program di titik tertentu bila debugger terpasang.
+- Saat berhenti, lihat variabel dan call stack, lalu melangkah dengan step over, into, dan out.
+- Jangan membuka inspector ke jaringan luar, dan bersihkan `debugger;` sebelum commit.

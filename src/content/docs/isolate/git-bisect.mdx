@@ -1,0 +1,77 @@
+---
+title: Mencari Commit Pemicu dengan git bisect
+description: Menemukan commit yang memasukkan bug lewat pencarian biner dengan git bisect, termasuk mengotomatiskannya dengan skrip tes, supaya ratusan commit cukup diperiksa dalam beberapa langkah.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+"Kemarin masih jalan." Kalimat itu berarti bug lahir dari salah satu commit di antara kemarin dan hari ini. Daripada membaca semuanya, `git bisect` menemukan pelakunya lewat pencarian biner: setiap langkah membuang separuh kandidat.
+
+## Cara kerja
+
+Kamu memberi dua titik: satu commit yang diketahui buruk (biasanya yang sekarang), dan satu yang diketahui baik. Git memilih commit di tengahnya. Kamu mengujinya dan melapor `good` atau `bad`. Git lalu memilih tengah dari separuh yang tersisa. Seratus commit selesai dalam sekitar tujuh langkah, dan seribu commit dalam sepuluh.
+
+Syaratnya, kamu butuh cara menguji yang bisa dipercaya: tes otomatis, atau perintah yang menghasilkan exit code 0 saat baik dan bukan nol saat buruk. Dengan skrip semacam itu, seluruh pencarian bisa berjalan sendiri lewat `git bisect run`.
+
+## Contoh otomatis
+
+Berikut riwayat dengan delapan commit pada sebuah file konfigurasi. Bug masuk di commit keenam: nilai `timeout` menjadi nol. Skrip uji gagal bila nilainya nol.
+
+```bash
+git init -q -b main
+git config user.email "kamu@example.com"
+git config user.name "Kamu"
+for i in 1 2 3 4 5; do
+  echo "timeout=30" > config.txt
+  echo "change $i" > notes.txt
+  git add . && git commit -q -m "change $i"
+done
+echo "timeout=0" > config.txt
+git add . && git commit -q -m "change 6: tune retries"
+for i in 7 8; do
+  echo "change $i" > notes.txt
+  git add . && git commit -q -m "change $i"
+done
+git log --oneline | wc -l
+```
+
+```text
+8
+```
+
+```bash
+cat > check.sh <<'EOF'
+#!/bin/sh
+! grep -q '^timeout=0$' config.txt
+EOF
+chmod +x check.sh
+git bisect start HEAD HEAD~7 > /dev/null
+git bisect run ./check.sh > /dev/null
+git show -s --format='first bad commit: %s' refs/bisect/bad
+git bisect reset > /dev/null 2>&1
+```
+
+```text
+first bad commit: change 6: tune retries
+```
+
+Perintah `git bisect start HEAD HEAD~7` menandai commit terbaru sebagai buruk dan yang ketujuh dari belakang sebagai baik. Skrip `check.sh` berhasil bila baris `timeout=0` nggak ada. Git menemukan commit enam tanpa kamu mengklik apa pun. Keluaran aslinya memuat hash commit yang berbeda di tiap mesin, jadi di sini kita hanya mencetak judul commit-nya.
+
+## Hal yang perlu dijaga
+
+Skrip uji harus menguji bug yang sama di setiap commit, dan harus bisa dijalankan di commit lama. Kalau tes butuh dependensi baru yang belum ada di commit lama, hasilnya menyesatkan. Untuk commit yang nggak bisa diuji (misalnya build rusak sementara), pakai `git bisect skip`. Dan selalu jalankan `git bisect reset` di akhir untuk kembali ke cabang semula.
+
+Perhatikan juga bahwa bisect menunjuk commit pemicu, bukan penyebab akar. Setelah ketemu, baca diff commit itu dengan `git show` untuk memahami kenapa ia merusak.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent bisa menulis skrip `check.sh` dan menjalankan `git bisect run`, tapi periksa skripnya: ia harus gagal tepat saat bug muncul, bukan karena hal lain. Pastikan ia menjalankan `git bisect reset` sesudahnya, dan jalankan `git status` untuk memastikan kamu kembali ke cabang yang benar.
+</Aside>
+
+## Ringkasan
+
+- `git bisect` mencari commit pemicu bug lewat pencarian biner di antara commit baik dan buruk.
+- `git bisect run skrip` mengotomatiskan pencarian dengan exit code 0 untuk baik dan bukan nol untuk buruk.
+- Skrip uji harus andal dan bisa berjalan di commit lama, dan `skip` melewati commit yang nggak bisa diuji.
+- Akhiri dengan `git bisect reset`, lalu baca diff commit pemicu untuk memahami penyebabnya.

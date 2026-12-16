@@ -1,0 +1,229 @@
+---
+title: Learn Debugging
+description: "Belajar debugging dalam bahasa Indonesia: membaca stack trace, log, debugger, reproduksi minimal, git bisect, bug async, dan cara mencurigai kode buatan AI."
+template: splash
+hero:
+  tagline: Bug ialah hal yang pasti muncul, apalagi di kode buatan AI. Belajar cara mencarinya dengan sistematis, bukan menebak.
+  image:
+    file: ../../assets/hero.svg
+    alt: ""
+  actions:
+    - text: Mulai belajar
+      link: getting-started/mindset/
+      icon: right-arrow
+    - text: Langsung ke git bisect
+      link: isolate/git-bisect/
+      variant: minimal
+---
+
+import { Icon } from '@astrojs/starlight/components';
+
+<div class="home-stats">
+	<div><strong>12</strong><span>bab pendek</span></div>
+	<div><strong>6</strong><span>bagian materi</span></div>
+	<div><strong>23</strong><span>blok kode untuk dicoba</span></div>
+</div>
+
+## Isi materi
+
+<div class="home-chapters">
+
+<section class="chap" data-section="getting-started" data-total="2">
+<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Mulai
+
+<p class="chap__desc">Pola pikir debugging dan cara membaca stack trace.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
+<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="getting-started/mindset/" title="Metode ilmiah untuk mencari bug, yaitu mereproduksi, membuat hipotesis, menguji satu hal per kali, dan berhenti menebak, termasuk saat bug itu dikerjakan AI agent.">Pola Pikir Debugging</a><small>3 mnt</small></li>
+<li><a href="getting-started/stack-traces/" title="Cara membaca pesan error dan stack trace di Node.js, mulai dari jenis error, urutan pemanggilan, sampai menemukan baris kode milikmu di antara frame pustaka.">Membaca Stack Trace</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="logs" data-total="2">
+<img class="chap__art" src="sections/logs.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Log dan Debugger
+
+<p class="chap__desc">Log yang berguna dan debugger bawaan Node.js.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Log dan Debugger">
+<form method="dialog" class="chap__dialog-head"><strong>Log dan Debugger</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="logs/useful-logs/" title="Menulis log yang membantu mencari bug, dengan level, konteks, dan format terstruktur, serta menghindari log yang membocorkan rahasia atau membanjiri keluaran.">Log yang Berguna</a><small>3 mnt</small></li>
+<li><a href="logs/node-debugger/" title="Memakai debugger Node untuk menghentikan program di titik tertentu, melihat nilai variabel, dan melangkah baris demi baris, sebagai pengganti tumpukan console.log.">Debugger Node</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="isolate" data-total="2">
+<img class="chap__art" src="sections/isolate.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Isolasi
+
+<p class="chap__desc">Reproduksi minimal dan git bisect.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Isolasi">
+<form method="dialog" class="chap__dialog-head"><strong>Isolasi</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="isolate/minimal-repro/" title="Mengecilkan bug menjadi contoh sekecil mungkin dengan membuang bagian yang nggak relevan satu per satu, supaya penyebabnya terlihat jelas dan mudah dibagikan.">Reproduksi Minimal</a><small>3 mnt</small></li>
+<li><a href="isolate/git-bisect/" title="Menemukan commit yang memasukkan bug lewat pencarian biner dengan git bisect, termasuk mengotomatiskannya dengan skrip tes, supaya ratusan commit cukup diperiksa dalam beberapa langkah.">Mencari Commit Pemicu dengan git bisect</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="kinds" data-total="2">
+<img class="chap__art" src="sections/kinds.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Jenis Bug
+
+<p class="chap__desc">Bug async, race, data, dan batas.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Jenis Bug">
+<form method="dialog" class="chap__dialog-head"><strong>Jenis Bug</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="kinds/async-race/" title="Mengenali bug yang bergantung pada urutan dan waktu, seperti await yang terlupa, hasil yang tertimpa, dan balapan antar permintaan, serta cara mereproduksinya secara deterministik.">Bug Async dan Race Condition</a><small>3 mnt</small></li>
+<li><a href="kinds/data-boundaries/" title="Mencari bug di tepi data, seperti array kosong, off-by-one, null, zona waktu, dan teks yang terlihat angka, dengan daftar nilai batas yang selalu layak diuji.">Bug Data dan Nilai Batas</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="review" data-total="2">
+<img class="chap__art" src="sections/review.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Meninjau Kode
+
+<p class="chap__desc">Membaca diff dan mencurigai kode buatan AI.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Meninjau Kode">
+<form method="dialog" class="chap__dialog-head"><strong>Meninjau Kode</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="review/reading-diffs/" title="Memakai git diff, git log -p, dan git blame untuk menelusuri perubahan yang menyebabkan bug, dan membaca hunk dengan fokus pada apa yang dihapus dan apa penggantinya.">Membaca Diff untuk Mencari Penyebab</a><small>3 mnt</small></li>
+<li><a href="review/suspecting-ai-code/" title="Bug khas kode buatan AI, seperti API yang diada-adakan, tes yang hanya mencocokkan implementasi, penanganan error yang menelan masalah, dan cara memeriksa klaim agent dengan bukti.">Curiga pada Kode Buatan AI</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="discipline" data-total="2">
+<img class="chap__art" src="sections/discipline.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Disiplin
+
+<p class="chap__desc">Bug report yang jelas dan tes regresi.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Disiplin">
+<form method="dialog" class="chap__dialog-head"><strong>Disiplin</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="discipline/bug-report-for-agent/" title="Menyusun laporan bug yang bisa dikerjakan agent dengan benar, berisi langkah reproduksi, hasil nyata dan harapan, lingkungan, dan batas perubahan, plus pemeriksa kelengkapan sederhana.">Menulis Bug Report untuk Agent</a><small>3 mnt</small></li>
+<li><a href="discipline/regression-tests/" title="Mengunci bug yang sudah diperbaiki dengan tes regresi, menulis tes yang gagal dulu sebelum perbaikan, dan memakai node:test untuk memastikan bug yang sama nggak kembali.">Tes Regresi</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+</div>
+
+<div class="home-sample">
+
+<div class="home-sample__text">
+
+## Seperti ini isi babnya
+
+Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+
+<a class="sample-link" href="isolate/git-bisect/">Dari bab git bisect</a>
+
+</div>
+
+<div class="hero-term"><div class="hero-term__bar"><span>terminal</span></div><pre>{"git bisect start HEAD HEAD~7\ngit bisect run ./check.sh"}</pre><pre>{"first bad commit: change 6: tune retries"}</pre></div>
+
+</div>
+
+## Cocok untuk siapa
+
+<div class="fit">
+<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Developer yang sering terjebak mencari bug</li><li>Yang meminta agent memperbaiki bug</li><li>Pemula yang ingin metode, bukan tebakan</li></ul></div>
+<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>JavaScript dasar dan Node.js 22 ke atas</li><li>Git terpasang untuk bab git bisect</li><li>Terminal dasar</li></ul></div>
+<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Punya alur mencari bug yang sistematis</li><li>Bisa mempersempit bug dengan cepat</li><li>Bisa menulis bug report yang jelas untuk agent</li></ul></div>
+</div>
+
+## Jalur belajar
+
+<ol class="path">
+<li><strong>Mulai</strong><span><a href="getting-started/mindset/">Pola Pikir Debugging</a><a href="getting-started/stack-traces/">Membaca Stack Trace</a></span></li>
+<li><strong>Log dan Debugger</strong><span><a href="logs/useful-logs/">Log yang Berguna</a><a href="logs/node-debugger/">Debugger Node</a></span></li>
+<li><strong>Isolasi</strong><span><a href="isolate/minimal-repro/">Reproduksi Minimal</a><a href="isolate/git-bisect/">Mencari Commit Pemicu dengan git bisect</a></span></li>
+<li><strong>Jenis Bug</strong><span><a href="kinds/async-race/">Bug Async dan Race Condition</a><a href="kinds/data-boundaries/">Bug Data dan Nilai Batas</a></span></li>
+<li><strong>Meninjau Kode</strong><span><a href="review/reading-diffs/">Membaca Diff untuk Mencari Penyebab</a><a href="review/suspecting-ai-code/">Curiga pada Kode Buatan AI</a></span></li>
+<li><strong>Disiplin</strong><span><a href="discipline/bug-report-for-agent/">Menulis Bug Report untuk Agent</a><a href="discipline/regression-tests/">Tes Regresi</a></span></li>
+</ol>
+
+## Cara belajar di sini
+
+<div class="how">
+<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
+<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
+<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
+<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+</div>
+
+## Pertanyaan umum
+
+<div class="faq">
+<details>
+<summary>Apakah ini tentang debugger tertentu?</summary>
+<p>Bukan. Konsepnya berlaku di bahasa apa pun, contohnya memakai Node.js.</p>
+</details>
+<details>
+<summary>Kenapa ada bab tentang kode AI?</summary>
+<p>Kode AI sering tampak masuk akal tapi memakai API yang nggak ada atau salah di kasus batas.</p>
+</details>
+<details>
+<summary>Apakah ini cukup untuk bug produksi?</summary>
+<p>Ini fondasinya. Observability dan tracing sebaiknya dipelajari sesudahnya.</p>
+</details>
+</div>
+
+<div class="cta">
+<div><strong>Mulai dari bab 1</strong><span>Pola Pikir Debugging</span></div>
+<a href="getting-started/mindset/">Buka bab</a>
+</div>

@@ -1,0 +1,92 @@
+---
+title: Curiga pada Kode Buatan AI
+description: Bug khas kode buatan AI, seperti API yang diada-adakan, tes yang hanya mencocokkan implementasi, penanganan error yang menelan masalah, dan cara memeriksa klaim agent dengan bukti.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Kode buatan agent biasanya rapi dan tampak meyakinkan. Justru itu bahayanya: bug-nya jarang berupa salah sintaks, tapi berupa kesalahan yang terlihat benar. Beberapa pola muncul cukup sering untuk kamu curigai secara rutin.
+
+## API yang diada-adakan
+
+Model kadang menulis pemanggilan fungsi atau opsi yang terdengar masuk akal tapi nggak ada, atau ada di versi lain pustaka. Kode itu lolos baca sekilas dan baru gagal saat dijalankan, atau lebih buruk, gagal diam-diam karena opsi yang nggak dikenal diabaikan. Cara memeriksanya murah: jalankan, dan periksa keberadaannya.
+
+```js
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const claims = [
+  ['fs/promises', 'readFile', readFile],
+  ['fs/promises', 'readJson', undefined],
+  ['path', 'join', path.join],
+  ['path', 'joinSafe', path.joinSafe],
+  ['Array.prototype', 'groupBy', Array.prototype.groupBy],
+  ['Object', 'groupBy', Object.groupBy],
+];
+
+for (const [owner, name, value] of claims) {
+  console.log(`${owner}.${name}:`, typeof value === 'function' ? 'exists' : 'MISSING');
+}
+```
+
+```text
+fs/promises.readFile: exists
+fs/promises.readJson: MISSING
+path.join: exists
+path.joinSafe: MISSING
+Array.prototype.groupBy: MISSING
+Object.groupBy: exists
+```
+
+`readJson` dan `path.joinSafe` ialah contoh nama yang terdengar wajar tapi nggak ada di Node. `Array.prototype.groupBy` juga nggak ada, tapi `Object.groupBy` ada di Node modern. Pola ini mengajarkan satu kebiasaan: kalau agent memakai fungsi yang belum pernah kamu lihat, periksa dokumentasi resmi atau jalankan `typeof` untuk membuktikannya.
+
+## Tes yang mencocokkan implementasi
+
+Agent yang menulis kode dan tesnya sekaligus sering menulis tes yang hanya memantulkan kode. Tes menghitung hasil dengan rumus yang sama seperti implementasi, jadi selalu lolos walau rumusnya salah. Tes yang baik memakai nilai yang dihitung sendiri secara independen.
+
+```js
+import assert from 'node:assert/strict';
+
+const discount = (total) => (total >= 100000 ? total * 0.8 : total); // bug: should be 0.9
+
+function mirrorTest() {
+  const total = 200000;
+  assert.equal(discount(total), total >= 100000 ? total * 0.8 : total);
+}
+function independentTest() {
+  assert.equal(discount(200000), 180000);
+}
+
+for (const test of [mirrorTest, independentTest]) {
+  try {
+    test();
+    console.log(test.name, 'passes');
+  } catch {
+    console.log(test.name, 'fails');
+  }
+}
+```
+
+```text
+mirrorTest passes
+independentTest fails
+```
+
+Tes cermin lolos walau diskonnya salah, karena ia menyalin logika yang salah. Tes independen menangkapnya karena memakai angka 180000 yang kamu hitung sendiri: sepuluh persen dari 200000 ialah 20000. Saat meninjau tes buatan agent, tanyakan: dari mana angka yang diharapkan ini berasal?
+
+## Memverifikasi klaim
+
+Laporan agent seperti "semua tes lulus" atau "bug sudah diperbaiki" ialah klaim, bukan bukti. Jalankan sendiri tes dan lihat hasilnya. Reproduksi bug asli dan pastikan ia hilang. Periksa bahwa perubahan hanya menyentuh yang perlu. Kebiasaan lain yang membantu: minta agent menulis tes yang gagal lebih dulu, lalu memperbaikinya, sehingga kamu melihat tes itu benar-benar menangkap bug.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Tiga pemeriksaan cepat: jalankan tes sendiri dan baca jumlahnya (bukan hanya "lulus"), rusak sengaja satu operator di kode lalu pastikan ada tes yang gagal, dan cari fungsi atau opsi yang nggak kamu kenal lalu periksa di dokumentasi. Waspadai `catch` kosong dan nilai bawaan yang menutupi error.
+</Aside>
+
+## Ringkasan
+
+- Agent bisa menulis API atau opsi yang terdengar wajar tapi nggak ada, jadi periksa dengan menjalankannya.
+- Tes yang menyalin logika implementasi selalu lolos, jadi pakai nilai harapan yang dihitung independen.
+- Klaim "sudah diperbaiki" ialah klaim, bukan bukti: reproduksi dan jalankan tes sendiri.
+- Minta tes yang gagal lebih dulu supaya kamu melihat tes itu menangkap bug.

@@ -1,0 +1,76 @@
+---
+title: Log yang Berguna
+description: Menulis log yang membantu mencari bug, dengan level, konteks, dan format terstruktur, serta menghindari log yang membocorkan rahasia atau membanjiri keluaran.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`console.log("sampai sini")` ialah teman setia saat debugging, tapi log yang asal-asalan jadi tumpukan teks tanpa makna. Log yang baik menjawab pertanyaan: apa yang terjadi, pada data apa, dan seberapa penting.
+
+## Level dan konteks
+
+Beri setiap log sebuah level. `error` untuk kegagalan yang butuh tindakan, `warn` untuk hal mencurigakan yang belum gagal, `info` untuk peristiwa penting, dan `debug` untuk detail yang hanya perlu saat menyelidiki. Level memungkinkan kamu menyaring: di produksi cukup `info`, dan saat memburu bug nyalakan `debug`.
+
+Selain level, sertakan konteks: nilai yang relevan, identitas permintaan, dan hasil. Log "gagal menyimpan" hampir nggak berguna dibanding "gagal menyimpan pesanan id=42 user=7: duplicate key".
+
+## Log terstruktur
+
+Log berupa satu baris JSON mudah dicari dan diolah mesin. Bidang yang konsisten, seperti `level`, `msg`, dan `orderId`, bisa disaring dengan `grep` atau alat log. Program berikut membuat pencatat sederhana dengan tingkat minimum.
+
+```js
+const levels = { debug: 10, info: 20, warn: 30, error: 40 };
+const minLevel = 'info';
+
+function log(level, msg, fields = {}) {
+  if (levels[level] < levels[minLevel]) return;
+  console.log(JSON.stringify({ level, msg, ...fields }));
+}
+
+log('debug', 'cart loaded', { items: 3 });
+log('info', 'order created', { orderId: 42, total: 93000 });
+log('warn', 'slow query', { ms: 1800 });
+log('error', 'payment failed', { orderId: 42, reason: 'card declined' });
+```
+
+```text
+{"level":"info","msg":"order created","orderId":42,"total":93000}
+{"level":"warn","msg":"slow query","ms":1800}
+{"level":"error","msg":"payment failed","orderId":42,"reason":"card declined"}
+```
+
+Log `debug` tersaring karena level minimumnya `info`. Tiga lainnya muncul sebagai JSON yang bisa kamu cari dengan `grep '"level":"error"'`. Satu baris per peristiwa membuat log mudah dibaca ulang dan dihitung.
+
+## Jangan membocorkan rahasia
+
+Log sering disimpan lama dan dibaca banyak orang, jadi rahasia di dalamnya menyebar. Jangan mencatat password, token, nomor kartu, atau isi permintaan mentah yang mungkin memuatnya. Saat perlu mencatat objek, sensor bidang sensitif lebih dulu.
+
+```js
+const SENSITIVE = ['password', 'token', 'apiKey', 'card'];
+
+function redact(object) {
+  return Object.fromEntries(
+    Object.entries(object).map(([key, value]) => [key, SENSITIVE.includes(key) ? '[redacted]' : value]),
+  );
+}
+
+console.log(JSON.stringify(redact({ user: 'sari', password: 'hunter2', token: 'abc123', plan: 'pro' })));
+```
+
+```text
+{"user":"sari","password":"[redacted]","token":"[redacted]","plan":"pro"}
+```
+
+Dengan penyensoran di satu tempat, kamu nggak perlu mengandalkan setiap pengembang ingat untuk berhati-hati. Hati-hati juga dengan log yang terlalu ramai: `debug` di dalam loop besar bisa membanjiri disk dan menyembunyikan kejadian penting.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent senang menyebar `console.log` saat debugging dan lupa menghapusnya. Sebelum commit, jalankan `git diff | grep "^+.*console.log"`. Periksa juga bahwa log baru nggak memuat token atau data pribadi, dan minta level yang sesuai alih-alih semuanya `console.log`.
+</Aside>
+
+## Ringkasan
+
+- Beri setiap log level (`debug`, `info`, `warn`, `error`) dan konteks yang cukup.
+- Log satu baris JSON mudah dicari dengan `grep` dan diolah alat.
+- Sensor rahasia di satu tempat sebelum mencatat objek.
+- Bersihkan `console.log` sementara sebelum commit.

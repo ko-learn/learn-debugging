@@ -1,0 +1,60 @@
+---
+title: Reproduksi Minimal
+description: Mengecilkan bug menjadi contoh sekecil mungkin dengan membuang bagian yang nggak relevan satu per satu, supaya penyebabnya terlihat jelas dan mudah dibagikan.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Bug di aplikasi besar terasa seperti jarum di tumpukan jerami. Reproduksi minimal ialah cara menyingkirkan jeraminya: kamu membuang segala yang nggak ikut berperan sampai tinggal beberapa baris yang tetap menunjukkan masalahnya.
+
+## Kenapa mengecilkan
+
+Reproduksi kecil punya tiga manfaat. Penyebabnya sering terlihat sendiri begitu gangguan hilang. Kamu bisa mengujinya berulang dalam hitungan detik. Dan siapa pun, termasuk agent atau pemelihara pustaka, bisa menjalankannya tanpa menyiapkan seluruh aplikasimu. Bug report dengan contoh minimal biasanya cepat ditanggapi, tapi "aplikasiku error" nyaris nggak bisa dikerjakan.
+
+## Mengecilkan secara bertahap
+
+Mulailah dari kasus yang gagal, lalu buang satu bagian dan jalankan lagi. Kalau bug masih muncul, bagian itu nggak penting, jadi biarkan terbuang. Kalau bug hilang, bagian itu berperan, jadi kembalikan. Ulangi sampai nggak ada lagi yang bisa dibuang. Berikut laporan penjualan dengan beberapa langkah. Hasil totalnya salah, dan kita ingin tahu kenapa.
+
+```js
+const sales = [
+  { id: 1, region: 'west', items: [{ price: 10, qty: 2 }, { price: 5, qty: 1 }], tax: 0.1 },
+  { id: 2, region: 'east', items: [{ price: '20', qty: 1 }], tax: 0.1 },
+  { id: 3, region: 'west', items: [{ price: 8, qty: 3 }], tax: 0 },
+];
+
+function report(rows) {
+  const west = rows.filter((r) => r.region === 'west');
+  const lines = west.map((r) => r.items.reduce((s, i) => s + i.price * i.qty, 0) * (1 + r.tax));
+  return lines.reduce((a, b) => a + b, 0);
+}
+console.log(report(sales));
+console.log(report([{ region: 'west', items: [{ price: '20', qty: 1 }], tax: 0 }]));
+console.log(report([{ region: 'west', items: [{ price: 20, qty: 1 }], tax: 0 }]));
+```
+
+```text
+51.5
+20
+20
+```
+
+Baris pertama tampak masuk akal. Tapi dua baris berikutnya ialah reproduksi minimal: satu baris data, satu item. Bedanya hanya `price: '20'` (teks) melawan `price: 20` (angka). Keduanya menghasilkan nilai yang sama, 20, karena `'20' * 1` dikonversi diam-diam. Jadi bug sebenarnya bukan di perhitungan itu, melainkan di data wilayah timur yang memakai teks, dan penjumlahan pada `s + ...` bisa bergeser jadi penyambungan teks bila urutannya berbeda.
+
+## Kapan hipotesis berubah
+
+Reproduksi minimal sering membantahkan dugaan awalmu, dan itu hasil yang bagus. Kamu mengira bug ada di pajak, tapi contoh kecil menunjukkan bahwa tipe datalah yang bermasalah. Tulis reproduksi sebagai file terpisah, misalnya `repro.js`, dan jangan hapus sampai bugnya tertutup oleh tes. Ia bisa berubah menjadi tes regresi.
+
+Kalau bug hanya muncul di lingkungan tertentu, catat juga versi Node, sistem operasi, dan variabel environment yang berperan. Reproduksi yang nggak menyebut lingkungan sering gagal di mesin orang lain.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Minta agent membuat `repro.js` sebelum memperbaiki, dan jalankan sendiri untuk melihat bug itu muncul. Kalau agent memperbaiki tanpa pernah mereproduksi, perbaikannya mungkin menyentuh hal lain. Setelah diperbaiki, jalankan `repro.js` lagi untuk membuktikan hasilnya berubah.
+</Aside>
+
+## Ringkasan
+
+- Reproduksi minimal membuang semua yang nggak ikut berperan sampai bug tetap tampak dalam beberapa baris.
+- Buang satu bagian per kali: bila bug masih ada, biarkan terbuang, bila hilang, kembalikan.
+- Contoh kecil sering membantahkan dugaan awal, dan itu hasil yang baik.
+- Simpan reproduksi sebagai tes regresi setelah bug diperbaiki.

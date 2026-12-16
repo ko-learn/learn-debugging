@@ -1,0 +1,73 @@
+---
+title: Membaca Stack Trace
+description: Cara membaca pesan error dan stack trace di Node.js, mulai dari jenis error, urutan pemanggilan, sampai menemukan baris kode milikmu di antara frame pustaka.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Stack trace tampak menakutkan, tapi isinya jawaban yang sangat spesifik: apa yang salah, dan rantai pemanggilan yang membawanya ke sana. Membacanya dengan benar menghemat banyak waktu mencari.
+
+## Anatomi sebuah error
+
+Baris pertama berisi jenis dan pesan error, misalnya `TypeError: Cannot read properties of undefined (reading 'name')`. Jenis error memberi petunjuk awal: `TypeError` berarti operasi dilakukan pada tipe yang salah, `ReferenceError` berarti nama nggak ada, `SyntaxError` berarti kodenya nggak bisa di-parse, dan `RangeError` berarti nilai di luar batas. Pesan menjelaskan detailnya, sering lengkap dengan nama properti yang bermasalah.
+
+Di bawahnya ada daftar frame, satu baris per fungsi yang sedang aktif. Frame paling atas ialah tempat error terjadi, dan frame di bawahnya ialah pemanggilnya, terus mundur sampai titik awal program. Setiap frame memuat nama fungsi, file, nomor baris, dan nomor kolom.
+
+## Contoh dengan tiga lapis
+
+Program berikut punya tiga fungsi yang saling memanggil, dan yang terdalam gagal. Kita tangkap error-nya lalu mencetak jenis, pesan, dan nama fungsi di rantai pemanggilan.
+
+```js
+function getCity(user) {
+  return user.address.city.toUpperCase();
+}
+function formatLabel(user) {
+  return `${user.name} (${getCity(user)})`;
+}
+function printLabels(users) {
+  return users.map(formatLabel);
+}
+
+try {
+  printLabels([
+    { name: 'Sari', address: { city: 'bandung' } },
+    { name: 'Budi' },
+  ]);
+} catch (error) {
+  console.log(error.name + ': ' + error.message);
+  const frames = error.stack
+    .split('\n')
+    .slice(1, 5)
+    .map((line) => line.trim().replace(/^at /, '').split(' ')[0]);
+  console.log(frames.join('\n'));
+}
+```
+
+```text
+TypeError: Cannot read properties of undefined (reading 'city')
+getCity
+formatLabel
+Array.map
+printLabels
+```
+
+Pesan menyebut `address` yang `undefined`, sehingga properti `city` nggak bisa dibaca. Frame teratas, `getCity`, ialah tempat gagalnya, tapi akar masalahnya ada di data: pengguna kedua nggak punya `address`. Rantai ke bawah menunjukkan `formatLabel` dan `map` yang memanggilnya. Banyak bug berasal dari data yang datang dari pemanggil, bukan dari fungsi yang meledak.
+
+## Menemukan kode milikmu
+
+Stack trace panjang sering berisi banyak frame dari pustaka atau Node sendiri, ditandai path seperti `node:internal/...` atau `node_modules/...`. Lewati frame itu dan cari yang pertama menunjuk file proyekmu. Biasanya di situlah kamu memulai. Kalau error terjadi di dalam pustaka, frame milikmu yang paling dekat ke atas menunjukkan panggilan mana yang memberi masukan buruk.
+
+Untuk error dari kode async, stack trace bisa terpotong karena rantai pemanggilan terputus saat `await`. Node modern menyertakan frame `async` untuk membantu, tapi kalau masih kurang jelas, tambah `console.log` di titik masuk untuk melihat masukannya.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat menyerahkan error ke agent, tempel seluruh stack trace dan baris pertamanya, bukan ringkasanmu. Tanyakan: frame mana milik proyek, data apa yang mengalir ke sana, dan kenapa data itu bisa kosong. Waspadai perbaikan yang hanya menambah `?.` tanpa menjelaskan kenapa nilainya hilang.
+</Aside>
+
+## Ringkasan
+
+- Baris pertama stack trace memuat jenis dan pesan error, dan jenisnya memberi petunjuk awal.
+- Frame teratas ialah tempat gagal, dan frame di bawahnya ialah rantai pemanggil.
+- Akar masalah sering ada di data dari pemanggil, bukan di fungsi yang meledak.
+- Lewati frame pustaka dan mulai dari frame pertama milik proyekmu.

@@ -1,0 +1,65 @@
+---
+title: Pola Pikir Debugging
+description: Metode ilmiah untuk mencari bug, yaitu mereproduksi, membuat hipotesis, menguji satu hal per kali, dan berhenti menebak, termasuk saat bug itu dikerjakan AI agent.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Debugging bukan soal ketajaman insting, tapi soal metode. Orang yang mahir nggak menebak lebih baik, ia hanya menebak lebih sedikit dan menguji lebih banyak. Metode yang sama berlaku saat kamu memandu agent yang sedang memperbaiki bug.
+
+## Empat langkah
+
+Pertama, reproduksi: temukan langkah yang membuat bug muncul setiap kali. Bug yang nggak bisa diulang nggak bisa diperbaiki dengan yakin. Kedua, hipotesis: tulis satu dugaan yang bisa dibuktikan salah, misalnya "total salah saat qty kosong". Ketiga, uji: ubah atau amati satu hal yang membedakan dugaan benar dan salah. Keempat, simpulkan: kalau dugaan salah, buang dan buat yang baru, dan kalau benar, perbaiki lalu pastikan bug hilang.
+
+Kata kuncinya satu hal per kali. Mengubah tiga hal sekaligus membuatmu nggak tahu mana yang berhasil, dan sering menambah bug baru.
+
+## Contoh: menguji hipotesis
+
+Misalkan fungsi diskon memberi hasil aneh. Daripada membaca ulang semua kode, kita tulis hipotesis lalu mengujinya dengan data kecil.
+
+```js
+function discount(total, voucher) {
+  if (voucher === 'HEMAT') return total - 10000;
+  if (total > 100000) return total * 0.9;
+  return total;
+}
+
+// Hypothesis: the bug only appears when a voucher is combined with a large total.
+const cases = [
+  { total: 50000, voucher: undefined },
+  { total: 150000, voucher: undefined },
+  { total: 50000, voucher: 'HEMAT' },
+  { total: 150000, voucher: 'HEMAT' },
+];
+for (const { total, voucher } of cases) {
+  console.log(total, voucher ?? '-', '->', discount(total, voucher));
+}
+```
+
+```text
+50000 - -> 50000
+150000 - -> 135000
+50000 HEMAT -> 40000
+150000 HEMAT -> 140000
+```
+
+Pada baris terakhir, voucher dan diskon besar nggak digabung: hanya voucher yang berlaku, jadi pelanggan dengan total 150.000 kehilangan diskon 10 persen. Hipotesisnya benar. Perhatikan kita hanya mengubah dua nilai masukan dan melihat hasilnya, tanpa membongkar kode lebih dulu.
+
+## Hindari jebakan menebak
+
+Tiga kebiasaan buruk memperpanjang debugging. Mengubah kode secara acak sampai "kebetulan jalan" meninggalkan penyebab aslinya. Percaya pada asumsi tanpa memeriksa, misalnya "variabel ini pasti terisi", padahal nggak pernah dicetak. Dan memperbaiki gejala, bukan penyebab, seperti menambah `if (x)` agar error hilang, sementara data yang salah tetap mengalir.
+
+Saat buntu, kecilkan masalahnya. Hapus bagian yang nggak relevan sampai bug hampir hilang, lalu kembalikan satu per satu. Bab Reproduksi Minimal membahas teknik ini.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent sering melompat langsung ke perbaikan. Minta ia menyebut dulu: langkah reproduksi, hipotesis penyebab, dan bukti yang mendukungnya. Kalau perbaikannya berupa `try/catch` baru atau nilai bawaan yang menutupi error, tanyakan kenapa data yang salah bisa sampai ke sana.
+</Aside>
+
+## Ringkasan
+
+- Debugging ialah metode: reproduksi, hipotesis, uji, simpulkan.
+- Ubah atau amati satu hal per kali supaya tahu apa yang berhasil.
+- Tulis hipotesis yang bisa terbukti salah, dan uji dengan data kecil.
+- Perbaiki penyebab, bukan gejala, dan minta agent menyebut buktinya.

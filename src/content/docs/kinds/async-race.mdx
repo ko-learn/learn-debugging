@@ -1,0 +1,83 @@
+---
+title: Bug Async dan Race Condition
+description: Mengenali bug yang bergantung pada urutan dan waktu, seperti await yang terlupa, hasil yang tertimpa, dan balapan antar permintaan, serta cara mereproduksinya secara deterministik.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Bug async paling licin karena muncul kadang-kadang. Ia lolos tes lokal yang cepat, lalu muncul di produksi yang lambat. Kuncinya ialah membuat urutan yang tersembunyi itu terlihat, dan memaksanya terjadi di tes.
+
+## Hasil yang tertimpa
+
+Contoh klasik: pengguna mengetik di kotak pencarian, dan setiap ketikan mengirim permintaan. Balasan nggak harus tiba berurutan. Jika permintaan lama balas belakangan, ia menimpa hasil yang baru. Pengguna melihat hasil untuk "ka" padahal sudah mengetik "kopi".
+
+Kita bisa mensimulasikannya dengan penundaan yang diatur. Permintaan pertama sengaja dibuat lebih lambat dari yang kedua.
+
+```js
+const delays = { ka: 60, kopi: 10 };
+const search = (query) => new Promise((resolve) => setTimeout(() => resolve(`results for ${query}`), delays[query]));
+
+let shown = '';
+async function onType(query) {
+  const result = await search(query);
+  shown = result;
+}
+
+onType('ka');
+onType('kopi');
+await new Promise((resolve) => setTimeout(resolve, 100));
+console.log('shown:', shown);
+```
+
+```text
+shown: results for ka
+```
+
+Pengguna mengetik `kopi` terakhir, tapi layar menampilkan hasil `ka`. Balasan lambat tiba paling akhir dan menimpa. Bug seperti ini nggak terlihat bila jaringan cepat dan seragam.
+
+## Memperbaiki dengan penanda permintaan
+
+Perbaikan umum ialah mengingat permintaan terbaru dan mengabaikan balasan yang bukan miliknya. Cara lain: membatalkan permintaan lama dengan `AbortController`. Di bawah, setiap pemanggilan mencatat nomor urutnya, dan hanya balasan dengan nomor terbaru yang ditampilkan.
+
+```js
+const delays = { ka: 60, kopi: 10 };
+const search = (query) => new Promise((resolve) => setTimeout(() => resolve(`results for ${query}`), delays[query]));
+
+let shown = '';
+let latest = 0;
+async function onType(query) {
+  const id = ++latest;
+  const result = await search(query);
+  if (id === latest) shown = result;
+}
+
+onType('ka');
+onType('kopi');
+await new Promise((resolve) => setTimeout(resolve, 100));
+console.log('shown:', shown);
+```
+
+```text
+shown: results for kopi
+```
+
+Sekarang yang tampil ialah hasil `kopi`, apa pun urutan balasannya. Perhatikan bahwa kita membuat tes deterministik dengan mengatur penundaan sendiri, bukan berharap balapan terjadi secara kebetulan.
+
+## Pola balapan lain
+
+Beberapa bentuk lain yang perlu kamu kenali. Baca-ubah-tulis: dua permintaan membaca saldo yang sama, masing-masing menambah, lalu keduanya menulis, sehingga satu pembaruan hilang. Inisialisasi ganda: dua pemanggilan memulai koneksi yang sama karena pemeriksaan "sudah ada?" terjadi sebelum yang pertama selesai. Dan `await` terlupa: kode lanjut dengan promise yang belum selesai.
+
+Untuk saldo dan penghitung, perbaikan yang benar hampir selalu ada di lapisan data: transaksi atau operasi atomik di database, bukan penguncian di kode aplikasi yang bisa gagal saat ada banyak proses.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau bug "kadang muncul", minta agent membuat tes yang mengatur urutan balasan secara manual dengan penundaan berbeda, bukan menjalankan ulang berkali-kali sampai gagal. Hati-hati pada perbaikan berupa `setTimeout` atau `sleep`, karena itu menutupi urutan tanpa memperbaikinya.
+</Aside>
+
+## Ringkasan
+
+- Bug async muncul karena urutan dan waktu, dan sering hilang saat jaringan cepat.
+- Balasan lama bisa menimpa hasil baru, jadi catat nomor permintaan atau batalkan yang lama.
+- Reproduksi dengan mengatur penundaan sendiri supaya tes deterministik.
+- Bug baca-ubah-tulis diperbaiki di lapisan data dengan transaksi atau operasi atomik, bukan dengan `sleep`.
