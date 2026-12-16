@@ -17,44 +17,20 @@ Ada lima bagian yang selalu berguna. Pertama, ringkasan satu kalimat tentang gej
 
 Bagian pertama dan keempat sering dilewatkan. Mengatakan "login rusak" memberi agent terlalu banyak ruang untuk menebak, dan "POST /login mengembalikan 500 saat email berisi huruf besar" menunjuk langsung ke tempatnya.
 
-## Contoh pemeriksa kelengkapan
+## Contoh laporan lemah dan lengkap
 
-Kamu bisa memakai daftar periksa sederhana sebelum menyerahkan laporan. Program berikut memeriksa apakah sebuah laporan memuat bagian yang dibutuhkan, dan memberi tahu apa yang kurang.
+Kamu bisa memakai daftar periksa sederhana sebelum menyerahkan laporan. Tabel berikut membandingkan dua laporan untuk bug yang sama.
 
-```js
-const required = [
-  ['summary', 'one-line symptom'],
-  ['steps', 'reproduction steps'],
-  ['actual', 'actual result'],
-  ['expected', 'expected result'],
-  ['environment', 'versions and commit'],
-  ['scope', 'files allowed to change'],
-];
+| Bagian | Laporan yang lemah | Laporan yang lengkap |
+| --- | --- | --- |
+| Ringkasan | login rusak | POST /login mengembalikan 500 untuk email berisi huruf besar |
+| Langkah reproduksi | (kosong) | `curl -X POST localhost:3000/login -d "email=Sari@Example.com&pw=x"` |
+| Hasil nyata | (kosong) | 500 Internal Server Error, TypeError di auth.js baris 42 |
+| Hasil harapan | (kosong) | 200 dengan cookie sesi |
+| Lingkungan | (kosong) | node 22.11, commit 3f2a9c1 |
+| Batas | (kosong) | hanya src/auth.js dan tesnya |
 
-function review(report) {
-  const missing = required.filter(([key]) => !report[key] || report[key].length < 5);
-  return missing.length ? `missing: ${missing.map(([, label]) => label).join(', ')}` : 'complete';
-}
-
-console.log(review({ summary: 'login broken' }));
-console.log(
-  review({
-    summary: 'POST /login returns 500 for emails with capital letters',
-    steps: 'curl -X POST localhost:3000/login -d "email=Sari@Example.com&pw=x"',
-    actual: '500 Internal Server Error, TypeError in auth.js:42',
-    expected: '200 with a session cookie',
-    environment: 'node 22.11, commit 3f2a9c1',
-    scope: 'only src/auth.js and its test',
-  }),
-);
-```
-
-```text
-missing: reproduction steps, actual result, expected result, versions and commit, files allowed to change
-complete
-```
-
-Laporan pertama kehilangan hampir semuanya, dan akan menghasilkan tebakan. Laporan kedua lengkap: agent punya perintah untuk mereproduksi, tahu apa yang diharapkan, dan tahu batasnya. Kamu juga bisa meminta agent memeriksa kelengkapan laporanmu sendiri sebelum mulai.
+Laporan yang lemah kehilangan hampir semuanya, dan akan menghasilkan tebakan. Laporan yang lengkap memberi agent perintah untuk mereproduksi, harapan yang jelas, dan batas pekerjaan. Kamu juga bisa meminta agent memeriksa kelengkapan laporanmu sendiri sebelum mulai.
 
 ## Minta bukti, bukan janji
 
