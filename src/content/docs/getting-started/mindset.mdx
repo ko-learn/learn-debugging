@@ -1,29 +1,29 @@
 ---
-title: Pola Pikir Debugging
-description: Metode ilmiah untuk mencari bug, yaitu mereproduksi, membuat hipotesis, menguji satu hal per kali, dan berhenti menebak, termasuk saat bug itu dikerjakan AI agent.
+title: "The Debugging Mindset"
+description: "The scientific method for finding bugs: reproduce, form a hypothesis, test one thing at a time, and stop guessing, including when an AI agent is doing the work."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Debugging bukan soal ketajaman insting, tapi soal metode. Orang yang mahir nggak menebak lebih baik, ia hanya menebak lebih sedikit dan menguji lebih banyak. Metode yang sama berlaku saat kamu memandu agent yang sedang memperbaiki bug.
+Debugging isn't about sharp instincts, it is about method. A skilled person doesn't guess better, they guess less and test more. The same method applies when you are guiding an agent that is fixing a bug.
 
-![Ilustrasi untuk bab Pola Pikir Debugging](../../../assets/chapter-art/getting-started-mindset.svg)
+![Illustration for the chapter The Debugging Mindset](../../../assets/chapter-art/getting-started-mindset.svg)
 
-## Empat langkah
+## Four steps
 
-Pertama, reproduksi: temukan langkah yang membuat bug muncul setiap kali. Bug yang nggak bisa diulang nggak bisa diperbaiki dengan yakin. Kedua, hipotesis: tulis satu dugaan yang bisa dibuktikan salah, misalnya "total salah saat qty kosong". Ketiga, uji: ubah atau amati satu hal yang membedakan dugaan benar dan salah. Keempat, simpulkan: kalau dugaan salah, buang dan buat yang baru, dan kalau benar, perbaiki lalu pastikan bug hilang.
+First, reproduce: find the steps that make the bug appear every time. A bug you can't repeat can't be fixed with confidence. Second, hypothesis: write down one guess that can be proven wrong, for example "the total is wrong when qty is empty". Third, test: change or observe one thing that tells a right guess from a wrong one. Fourth, conclude: if the guess is wrong, drop it and make a new one, and if it is right, fix the bug and make sure it is gone.
 
-Kata kuncinya satu hal per kali. Mengubah tiga hal sekaligus membuatmu nggak tahu mana yang berhasil, dan sering menambah bug baru.
+The key is one thing at a time. Changing three things at once leaves you not knowing which one worked, and often adds new bugs.
 
-## Contoh: menguji hipotesis
+## Example: testing a hypothesis
 
-Misalkan fungsi diskon memberi hasil aneh. Daripada membaca ulang semua kode, kita tulis hipotesis lalu mengujinya dengan data kecil.
+Say a discount function gives odd results. Instead of rereading all the code, we write a hypothesis and test it with small data.
 
 ```js
 function discount(total, voucher) {
-  if (voucher === 'HEMAT') return total - 10000;
+  if (voucher === 'SAVE') return total - 10000;
   if (total > 100000) return total * 0.9;
   return total;
 }
@@ -32,8 +32,8 @@ function discount(total, voucher) {
 const cases = [
   { total: 50000, voucher: undefined },
   { total: 150000, voucher: undefined },
-  { total: 50000, voucher: 'HEMAT' },
-  { total: 150000, voucher: 'HEMAT' },
+  { total: 50000, voucher: 'SAVE' },
+  { total: 150000, voucher: 'SAVE' },
 ];
 for (const { total, voucher } of cases) {
   console.log(total, voucher ?? '-', '->', discount(total, voucher));
@@ -43,25 +43,25 @@ for (const { total, voucher } of cases) {
 ```text
 50000 - -> 50000
 150000 - -> 135000
-50000 HEMAT -> 40000
-150000 HEMAT -> 140000
+50000 SAVE -> 40000
+150000 SAVE -> 140000
 ```
 
-Pada baris terakhir, voucher dan diskon besar nggak digabung: hanya voucher yang berlaku, jadi pelanggan dengan total 150.000 kehilangan diskon 10 persen. Hipotesisnya benar. Perhatikan kita hanya mengubah dua nilai masukan dan melihat hasilnya, tanpa membongkar kode lebih dulu.
+On the last line, the voucher and the big-order discount aren't combined: only the voucher applies, so a customer with a total of 150,000 loses the 10 percent discount. The hypothesis was right. Note that we only changed two input values and looked at the result, without taking the code apart first.
 
-## Hindari jebakan menebak
+## Avoid the guessing traps
 
-Tiga kebiasaan buruk memperpanjang debugging. Mengubah kode secara acak sampai "kebetulan jalan" meninggalkan penyebab aslinya. Percaya pada asumsi tanpa memeriksa, misalnya "variabel ini pasti terisi", padahal nggak pernah dicetak. Dan memperbaiki gejala, bukan penyebab, seperti menambah `if (x)` agar error hilang, sementara data yang salah tetap mengalir.
+Three bad habits stretch out debugging. Changing code at random until it "happens to work" leaves the real cause in place. Trusting an assumption without checking it, for example "this variable must be filled in", when it was never printed. And fixing the symptom, not the cause, like adding `if (x)` to make an error go away while the wrong data keeps flowing.
 
-Saat buntu, kecilkan masalahnya. Hapus bagian yang nggak relevan sampai bug hampir hilang, lalu kembalikan satu per satu. Bab Reproduksi Minimal membahas teknik ini.
+When you are stuck, make the problem smaller. Remove the parts that aren't relevant until the bug almost disappears, then put them back one by one. The chapter on Minimal Reproduction covers this technique.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Agent sering melompat langsung ke perbaikan. Minta ia menyebut dulu: langkah reproduksi, hipotesis penyebab, dan bukti yang mendukungnya. Kalau perbaikannya berupa `try/catch` baru atau nilai bawaan yang menutupi error, tanyakan kenapa data yang salah bisa sampai ke sana.
+<Aside type="tip" title="If an AI agent does the work">
+Agents often jump straight to a fix. Ask it to state first: the reproduction steps, a hypothesis for the cause, and the evidence behind it. If the fix is a new `try/catch` or a default value that hides the error, ask why the wrong data got there in the first place.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Debugging ialah metode: reproduksi, hipotesis, uji, simpulkan.
-- Ubah atau amati satu hal per kali supaya tahu apa yang berhasil.
-- Tulis hipotesis yang bisa terbukti salah, dan uji dengan data kecil.
-- Perbaiki penyebab, bukan gejala, dan minta agent menyebut buktinya.
+- Debugging is a method: reproduce, hypothesize, test, conclude.
+- Change or observe one thing at a time so you know what worked.
+- Write a hypothesis that can be proven wrong, and test it with small data.
+- Fix the cause, not the symptom, and ask the agent to name its evidence.

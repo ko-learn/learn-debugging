@@ -1,26 +1,26 @@
 ---
-title: Membaca Diff untuk Mencari Penyebab
-description: Memakai git diff, git log -p, dan git blame untuk menelusuri perubahan yang menyebabkan bug, dan membaca hunk dengan fokus pada apa yang dihapus dan apa penggantinya.
+title: "Reading Diffs to Find the Cause"
+description: "Use git diff, git log -p, and git blame to trace the change that caused a bug, and read hunks with a focus on what was removed and what replaced it."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kode yang rusak hampir selalu pernah bekerja. Karena itu riwayat git ialah salah satu alat debugging terbaik: ia menunjukkan persis apa yang berubah antara kondisi baik dan kondisi buruk.
+Broken code almost always worked once. That is why git history is one of the best debugging tools: it shows exactly what changed between the good state and the bad state.
 
-![Ilustrasi untuk bab Membaca Diff untuk Mencari Penyebab](../../../assets/chapter-art/review-reading-diffs.svg)
+![Illustration for the chapter Reading Diffs to Find the Cause](../../../assets/chapter-art/review-reading-diffs.svg)
 
-## Membandingkan dua keadaan
+## Comparing two states
 
-`git diff A B` menampilkan perbedaan antara dua commit. `git log -p -- file` menampilkan riwayat satu file beserta perubahan di tiap commit. Opsi `-S"teks"` pada `git log` mencari commit yang menambah atau menghapus teks tertentu, berguna untuk melacak kapan sebuah baris muncul atau hilang.
+`git diff A B` shows the difference between two commits. `git log -p -- file` shows the history of one file with the change in each commit. The `-S"text"` option of `git log` looks for commits that added or removed a given text, which is useful for tracking when a line appeared or disappeared.
 
-Berikut riwayat kecil dengan tiga commit pada fungsi perhitungan ongkos kirim. Bug muncul sesudah commit terakhir.
+Here is a small history with three commits on a shipping cost function. The bug appears after the last commit.
 
 ```bash
 git init -q -b main
-git config user.email "kamu@example.com"
-git config user.name "Kamu"
+git config user.email "you@example.com"
+git config user.name "You"
 cat > shipping.js <<'EOF'
 export function shipping(weightKg, express) {
   const base = 10000;
@@ -45,11 +45,11 @@ add shipping calculation
 +  return base + Math.ceil(weightKg) * perKg + (express ? 15000 : 0) * 1;
 ```
 
-Daftar commit memberi garis waktu, dan diff terakhir menunjukkan dua perubahan sekaligus dalam satu commit bernama "round weight up". Baris `* 1` pada ongkos ekspres nggak ada hubungannya dengan pembulatan. Perubahan yang nggak sesuai dengan judul commit ialah petunjuk penting: biasanya di sanalah bug bersembunyi, atau setidaknya bagian yang perlu ditanyakan.
+The commit list gives a timeline, and the last diff shows two changes at once in a commit named "round weight up". The `* 1` on the express cost has nothing to do with rounding. A change that doesn't match the commit title is an important clue: that is usually where the bug hides, or at least a part worth asking about.
 
-## Siapa mengubah baris ini
+## Who changed this line
 
-`git blame file` menampilkan commit terakhir yang mengubah setiap baris. Ini membantu menjawab "kenapa baris ini ditulis begini?", karena pesan commit dan diff-nya sering menjelaskan alasan. Bila alasannya nggak jelas, itu sinyal untuk lebih berhati-hati sebelum mengubahnya.
+`git blame file` shows the last commit that changed each line. It helps answer "why was this line written this way?", because the commit message and diff often explain the reason. If the reason isn't clear, that is a signal to be extra careful before changing it.
 
 ```bash
 git blame -s shipping.js | head -n 3 | sed -E 's/^[^)]*\) //'
@@ -63,19 +63,19 @@ export function shipping(weightKg, express) {
 round weight up
 ```
 
-Pencarian `-S"Math.ceil"` menunjuk langsung ke commit yang memperkenalkan pembulatan, tanpa perlu membaca seluruh riwayat. Dengan dua perintah itu, kamu sudah tahu kapan perilaku berubah dan lewat commit mana.
+The search `-S"Math.ceil"` points straight at the commit that introduced the rounding, with no need to read the whole history. With those two commands, you already know when the behavior changed and through which commit.
 
-## Membaca hunk dengan benar
+## Reading hunks correctly
 
-Diff dibagi menjadi hunk, potongan perubahan dengan beberapa baris konteks. Baris berawalan minus dihapus, dan baris berawalan plus ditambah. Baca keduanya berpasangan: apa yang diganti, dan jadi apa. Perhatikan juga apa yang nggak muncul: bila fungsi berubah tapi tesnya nggak, atau tes diubah tapi fungsinya nggak, tanyakan kenapa.
+A diff is split into hunks, pieces of change with a few lines of context. Lines starting with a minus were removed, and lines starting with a plus were added. Read them as a pair: what was replaced, and what it became. Notice what doesn't appear too: if a function changed but its tests didn't, or the tests changed but the function didn't, ask why.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Sebelum menyetujui perbaikan bug dari agent, minta ia menunjukkan commit atau diff yang menyebabkan bug, memakai `git log -S` atau `git blame`. Agent yang nggak bisa menunjuk perubahan pemicunya mungkin sedang menebak. Periksa juga apakah commit-nya memuat perubahan yang nggak sesuai judul.
+<Aside type="tip" title="If an AI agent does the work">
+Before approving a bug fix from an agent, ask it to show the commit or diff that caused the bug, using `git log -S` or `git blame`. An agent that can't point to the triggering change may be guessing. Check whether the commit holds changes that don't match its title.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `git diff A B` membandingkan dua keadaan, dan `git log -p -- file` menampilkan riwayat satu file.
-- `git log -S"teks"` menemukan commit yang menambah atau menghapus teks tertentu.
-- `git blame` menunjukkan commit terakhir per baris, sehingga alasan perubahan bisa ditelusuri.
-- Perubahan yang nggak sesuai judul commit ialah petunjuk kuat untuk lokasi bug.
+- `git diff A B` compares two states, and `git log -p -- file` shows the history of one file.
+- `git log -S"text"` finds the commit that added or removed a given text.
+- `git blame` shows the last commit per line, so the reason for a change can be traced.
+- A change that doesn't match the commit title is a strong clue to the location of the bug.

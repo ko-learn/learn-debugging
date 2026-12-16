@@ -1,25 +1,25 @@
 ---
-title: Log yang Berguna
-description: Menulis log yang membantu mencari bug, dengan level, konteks, dan format terstruktur, serta menghindari log yang membocorkan rahasia atau membanjiri keluaran.
+title: "Useful Logs"
+description: "Write logs that help find bugs, with levels, context, and a structured format, and avoid logs that leak secrets or flood the output."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-`console.log("sampai sini")` ialah teman setia saat debugging, tapi log yang asal-asalan jadi tumpukan teks tanpa makna. Log yang baik menjawab pertanyaan: apa yang terjadi, pada data apa, dan seberapa penting.
+`console.log("got here")` is a loyal friend when debugging, but careless logs turn into a pile of meaningless text. A good log answers a question: what happened, on what data, and how important it is.
 
-![Ilustrasi untuk bab Log yang Berguna](../../../assets/chapter-art/logs-useful-logs.svg)
+![Illustration for the chapter Useful Logs](../../../assets/chapter-art/logs-useful-logs.svg)
 
-## Level dan konteks
+## Levels and context
 
-Beri setiap log sebuah level. `error` untuk kegagalan yang butuh tindakan, `warn` untuk hal mencurigakan yang belum gagal, `info` untuk peristiwa penting, dan `debug` untuk detail yang hanya perlu saat menyelidiki. Level memungkinkan kamu menyaring: di produksi cukup `info`, dan saat memburu bug nyalakan `debug`.
+Give every log a level. `error` for failures that need action, `warn` for suspicious things that haven't failed yet, `info` for important events, and `debug` for details only needed when investigating. Levels let you filter: in production `info` is enough, and when hunting a bug you turn on `debug`.
 
-Selain level, sertakan konteks: nilai yang relevan, identitas permintaan, dan hasil. Log "gagal menyimpan" hampir nggak berguna dibanding "gagal menyimpan pesanan id=42 user=7: duplicate key".
+Besides the level, include context: the relevant values, the request identity, and the result. A log saying "failed to save" is almost useless compared with "failed to save order id=42 user=7: duplicate key".
 
-## Log terstruktur
+## Structured logs
 
-Log berupa satu baris JSON mudah dicari dan diolah mesin. Bidang yang konsisten, seperti `level`, `msg`, dan `orderId`, bisa disaring dengan `grep` atau alat log. Program berikut membuat pencatat sederhana dengan tingkat minimum.
+A log made of one JSON line is easy to search and for machines to process. Consistent fields, like `level`, `msg`, and `orderId`, can be filtered with `grep` or a log tool. The program below builds a simple logger with a minimum level.
 
 ```js
 const levels = { debug: 10, info: 20, warn: 30, error: 40 };
@@ -42,11 +42,11 @@ log('error', 'payment failed', { orderId: 42, reason: 'card declined' });
 {"level":"error","msg":"payment failed","orderId":42,"reason":"card declined"}
 ```
 
-Log `debug` tersaring karena level minimumnya `info`. Tiga lainnya muncul sebagai JSON yang bisa kamu cari dengan `grep '"level":"error"'`. Satu baris per peristiwa membuat log mudah dibaca ulang dan dihitung.
+The `debug` log is filtered out because the minimum level is `info`. The other three appear as JSON that you can search with `grep '"level":"error"'`. One line per event makes the log easy to reread and count.
 
-## Jangan membocorkan rahasia
+## Don't leak secrets
 
-Log sering disimpan lama dan dibaca banyak orang, jadi rahasia di dalamnya menyebar. Jangan mencatat password, token, nomor kartu, atau isi permintaan mentah yang mungkin memuatnya. Saat perlu mencatat objek, sensor bidang sensitif lebih dulu.
+Logs are often kept for a long time and read by many people, so the secrets inside them spread. Don't record passwords, tokens, card numbers, or raw request bodies that might contain them. When you need to log an object, mask the sensitive fields first.
 
 ```js
 const SENSITIVE = ['password', 'token', 'apiKey', 'card'];
@@ -64,15 +64,15 @@ console.log(JSON.stringify(redact({ user: 'sari', password: 'hunter2', token: 'a
 {"user":"sari","password":"[redacted]","token":"[redacted]","plan":"pro"}
 ```
 
-Dengan penyensoran di satu tempat, kamu nggak perlu mengandalkan setiap pengembang ingat untuk berhati-hati. Hati-hati juga dengan log yang terlalu ramai: `debug` di dalam loop besar bisa membanjiri disk dan menyembunyikan kejadian penting.
+With masking in one place, you don't have to rely on every developer remembering to be careful. Be careful about logs that are too noisy as well: `debug` inside a big loop can flood the disk and hide the important events.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Agent senang menyebar `console.log` saat debugging dan lupa menghapusnya. Sebelum commit, jalankan `git diff | grep "^+.*console.log"`. Periksa juga bahwa log baru nggak memuat token atau data pribadi, dan minta level yang sesuai alih-alih semuanya `console.log`.
+<Aside type="tip" title="If an AI agent does the work">
+Agents love to scatter `console.log` while debugging and forget to remove it. Before you commit, run `git diff | grep "^+.*console.log"`. Also check that new logs don't hold tokens or personal data, and ask for proper levels instead of everything being `console.log`.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Beri setiap log level (`debug`, `info`, `warn`, `error`) dan konteks yang cukup.
-- Log satu baris JSON mudah dicari dengan `grep` dan diolah alat.
-- Sensor rahasia di satu tempat sebelum mencatat objek.
-- Bersihkan `console.log` sementara sebelum commit.
+- Give every log a level (`debug`, `info`, `warn`, `error`) and enough context.
+- A log of one JSON line is easy to search with `grep` and to process with tools.
+- Mask secrets in one place before logging an object.
+- Clean out temporary `console.log` before you commit.

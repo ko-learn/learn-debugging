@@ -1,50 +1,50 @@
 ---
-title: Menulis Bug Report untuk Agent
-description: Menyusun laporan bug yang bisa dikerjakan agent dengan benar, berisi langkah reproduksi, hasil nyata dan harapan, lingkungan, dan batas perubahan, plus pemeriksa kelengkapan sederhana.
+title: "Writing a Bug Report for an Agent"
+description: "Put together a bug report an agent can act on correctly, with reproduction steps, actual and expected results, environment, and limits on the change, plus a simple completeness checker."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Agent mengerjakan apa yang kamu tulis, bukan apa yang kamu maksud. Laporan bug yang samar menghasilkan perbaikan yang samar. Laporan yang jelas membuat agent bisa mereproduksi, memperbaiki, dan membuktikan hasilnya sendiri.
+An agent does what you write, not what you mean. A vague bug report produces a vague fix. A clear report lets the agent reproduce the bug, fix it, and prove the result itself.
 
-![Ilustrasi untuk bab Menulis Bug Report untuk Agent](../../../assets/chapter-art/discipline-bug-report-for-agent.svg)
+![Illustration for the chapter Writing a Bug Report for an Agent](../../../assets/chapter-art/discipline-bug-report-for-agent.svg)
 
-## Isi laporan yang baik
+## What a good report contains
 
-Ada lima bagian yang selalu berguna. Pertama, ringkasan satu kalimat tentang gejala, bukan dugaan penyebab. Kedua, langkah reproduksi yang persis, sebaiknya berupa perintah atau tes. Ketiga, hasil nyata dibandingkan hasil yang diharapkan. Keempat, lingkungan: versi Node, sistem operasi, cabang atau commit. Kelima, batas pekerjaan: file atau area yang boleh disentuh, dan yang jangan.
+Five parts are always useful. First, a one-sentence summary of the symptom, not a guess at the cause. Second, exact reproduction steps, preferably a command or a test. Third, the actual result compared with the expected result. Fourth, the environment: Node version, operating system, branch or commit. Fifth, the limits of the work: which files or areas may be touched, and which may not.
 
-Bagian pertama dan keempat sering dilewatkan. Mengatakan "login rusak" memberi agent terlalu banyak ruang untuk menebak, dan "POST /login mengembalikan 500 saat email berisi huruf besar" menunjuk langsung ke tempatnya.
+The first and fourth parts are often skipped. Saying "login is broken" gives the agent too much room to guess, while "POST /login returns 500 when the email contains uppercase letters" points straight at the place.
 
-## Contoh laporan lemah dan lengkap
+## A weak report and a complete one
 
-Kamu bisa memakai daftar periksa sederhana sebelum menyerahkan laporan. Tabel berikut membandingkan dua laporan untuk bug yang sama.
+You can use a simple checklist before handing over a report. The table below compares two reports for the same bug.
 
-| Bagian | Laporan yang lemah | Laporan yang lengkap |
+| Part | Weak report | Complete report |
 | --- | --- | --- |
-| Ringkasan | login rusak | POST /login mengembalikan 500 untuk email berisi huruf besar |
-| Langkah reproduksi | (kosong) | `curl -X POST localhost:3000/login -d "email=Sari@Example.com&pw=x"` |
-| Hasil nyata | (kosong) | 500 Internal Server Error, TypeError di auth.js baris 42 |
-| Hasil harapan | (kosong) | 200 dengan cookie sesi |
-| Lingkungan | (kosong) | node 22.11, commit 3f2a9c1 |
-| Batas | (kosong) | hanya src/auth.js dan tesnya |
+| Summary | login is broken | POST /login returns 500 for an email with uppercase letters |
+| Reproduction steps | (empty) | `curl -X POST localhost:3000/login -d "email=Sari@Example.com&pw=x"` |
+| Actual result | (empty) | 500 Internal Server Error, TypeError in auth.js line 42 |
+| Expected result | (empty) | 200 with a session cookie |
+| Environment | (empty) | node 22.11, commit 3f2a9c1 |
+| Limits | (empty) | only src/auth.js and its tests |
 
-Laporan yang lemah kehilangan hampir semuanya, dan akan menghasilkan tebakan. Laporan yang lengkap memberi agent perintah untuk mereproduksi, harapan yang jelas, dan batas pekerjaan. Kamu juga bisa meminta agent memeriksa kelengkapan laporanmu sendiri sebelum mulai.
+The weak report is missing almost everything, and will lead to guesses. The complete report gives the agent a command to reproduce the bug, a clear expectation, and the limits of the work. You can also ask the agent to check your report for completeness itself before it starts.
 
-## Minta bukti, bukan janji
+## Ask for proof, not promises
 
-Akhiri laporan dengan kriteria selesai yang bisa diperiksa. Misalnya: "tes baru `auth.test.js` untuk kasus ini harus gagal sebelum perbaikan dan lulus sesudahnya, dan seluruh suite tetap lulus." Dengan kriteria itu, agent harus menunjukkan hasil nyata, dan kamu bisa memverifikasinya dengan satu perintah.
+End the report with a definition of done that can be checked. For example: "the new test `auth.test.js` for this case must fail before the fix and pass after it, and the whole suite must still pass." With that criterion, the agent has to show real results, and you can verify them with one command.
 
-Sertakan juga apa yang sudah kamu coba dan hasilnya. Itu menghemat putaran, dan mencegah agent mengulang jalan buntu yang sama.
+Include what you already tried and what happened. It saves rounds, and stops the agent from repeating the same dead end.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Sebelum menyerahkan, baca ulang laporanmu sebagai orang yang nggak tahu apa-apa tentang proyekmu: bisakah ia mereproduksi hanya dari teks itu? Minta agent mengulang pemahamannya dalam dua kalimat sebelum mengubah kode, lalu cocokkan dengan yang kamu maksud.
+<Aside type="tip" title="If an AI agent does the work">
+Before handing it over, reread your report as someone who knows nothing about your project: could they reproduce the bug from the text alone? Ask the agent to repeat its understanding in two sentences before changing code, then compare it with what you meant.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Laporan yang baik memuat gejala, langkah reproduksi, hasil nyata dan harapan, lingkungan, dan batas perubahan.
-- Tulis gejala yang teramati, bukan dugaan penyebab.
-- Akhiri dengan kriteria selesai yang bisa diperiksa, seperti tes yang gagal lalu lulus.
-- Sertakan apa yang sudah dicoba supaya agent nggak mengulang jalan buntu.
+- A good report holds the symptom, reproduction steps, actual and expected results, environment, and limits on the change.
+- Write the observed symptom, not a guess at the cause.
+- End with a definition of done that can be checked, like a test that fails and then passes.
+- Include what was already tried so the agent doesn't repeat a dead end.

@@ -1,25 +1,25 @@
 ---
-title: Membaca Stack Trace
-description: Cara membaca pesan error dan stack trace di Node.js, mulai dari jenis error, urutan pemanggilan, sampai menemukan baris kode milikmu di antara frame pustaka.
+title: "Reading a Stack Trace"
+description: "How to read error messages and stack traces in Node.js, from the kind of error and the order of calls to finding your own line of code among library frames."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Stack trace tampak menakutkan, tapi isinya jawaban yang sangat spesifik: apa yang salah, dan rantai pemanggilan yang membawanya ke sana. Membacanya dengan benar menghemat banyak waktu mencari.
+A stack trace looks scary, but it holds a very specific answer: what went wrong, and the chain of calls that led there. Reading it correctly saves a lot of searching time.
 
-![Ilustrasi untuk bab Membaca Stack Trace](../../../assets/chapter-art/getting-started-stack-traces.svg)
+![Illustration for the chapter Reading a Stack Trace](../../../assets/chapter-art/getting-started-stack-traces.svg)
 
-## Anatomi sebuah error
+## The anatomy of an error
 
-Baris pertama berisi jenis dan pesan error, misalnya `TypeError: Cannot read properties of undefined (reading 'name')`. Jenis error memberi petunjuk awal: `TypeError` berarti operasi dilakukan pada tipe yang salah, `ReferenceError` berarti nama nggak ada, `SyntaxError` berarti kodenya nggak bisa di-parse, dan `RangeError` berarti nilai di luar batas. Pesan menjelaskan detailnya, sering lengkap dengan nama properti yang bermasalah.
+The first line holds the kind and message of the error, for example `TypeError: Cannot read properties of undefined (reading 'name')`. The kind of error gives an early clue: `TypeError` means an operation was done on the wrong type, `ReferenceError` means a name doesn't exist, `SyntaxError` means the code can't be parsed, and `RangeError` means a value is out of bounds. The message explains the details, often with the name of the problem property.
 
-Di bawahnya ada daftar frame, satu baris per fungsi yang sedang aktif. Frame paling atas ialah tempat error terjadi, dan frame di bawahnya ialah pemanggilnya, terus mundur sampai titik awal program. Setiap frame memuat nama fungsi, file, nomor baris, dan nomor kolom.
+Below it is a list of frames, one line per active function. The top frame is where the error happened, and the frame below it is its caller, going back to the start of the program. Each frame holds the function name, the file, the line number, and the column number.
 
-## Contoh dengan tiga lapis
+## An example with three layers
 
-Program berikut punya tiga fungsi yang saling memanggil, dan yang terdalam gagal. Kita tangkap error-nya lalu mencetak jenis, pesan, dan nama fungsi di rantai pemanggilan.
+The program below has three functions calling each other, and the innermost one fails. We catch the error and print the kind, the message, and the function names in the call chain.
 
 ```js
 function getCity(user) {
@@ -55,21 +55,21 @@ Array.map
 printLabels
 ```
 
-Pesan menyebut `address` yang `undefined`, sehingga properti `city` nggak bisa dibaca. Frame teratas, `getCity`, ialah tempat gagalnya, tapi akar masalahnya ada di data: pengguna kedua nggak punya `address`. Rantai ke bawah menunjukkan `formatLabel` dan `map` yang memanggilnya. Banyak bug berasal dari data yang datang dari pemanggil, bukan dari fungsi yang meledak.
+The message says `address` is `undefined`, so the `city` property can't be read. The top frame, `getCity`, is where it failed, but the root of the problem is in the data: the second user has no `address`. The chain below shows `formatLabel` and the `map` that calls it. Many bugs come from data supplied by the caller, not from the function that blows up.
 
-## Menemukan kode milikmu
+## Finding your own code
 
-Stack trace panjang sering berisi banyak frame dari pustaka atau Node sendiri, ditandai path seperti `node:internal/...` atau `node_modules/...`. Lewati frame itu dan cari yang pertama menunjuk file proyekmu. Biasanya di situlah kamu memulai. Kalau error terjadi di dalam pustaka, frame milikmu yang paling dekat ke atas menunjukkan panggilan mana yang memberi masukan buruk.
+A long stack trace often holds many frames from libraries or from Node itself, marked by paths like `node:internal/...` or `node_modules/...`. Skip those frames and look for the first one that points to your project's files. That is usually where you start. If the error happens inside a library, the nearest frame of yours above it shows which call gave it bad input.
 
-Untuk error dari kode async, stack trace bisa terpotong karena rantai pemanggilan terputus saat `await`. Node modern menyertakan frame `async` untuk membantu, tapi kalau masih kurang jelas, tambah `console.log` di titik masuk untuk melihat masukannya.
+For errors from async code, the stack trace can be cut short because the call chain breaks at `await`. Modern Node includes `async` frames to help, but if it is still unclear, add a `console.log` at the entry point to see the input.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat menyerahkan error ke agent, tempel seluruh stack trace dan baris pertamanya, bukan ringkasanmu. Tanyakan: frame mana milik proyek, data apa yang mengalir ke sana, dan kenapa data itu bisa kosong. Waspadai perbaikan yang hanya menambah `?.` tanpa menjelaskan kenapa nilainya hilang.
+<Aside type="tip" title="If an AI agent does the work">
+When you hand an error to an agent, paste the whole stack trace and its first line, not your summary. Ask: which frame belongs to the project, what data flows into it, and why that data could be empty. Be wary of a fix that only adds `?.` without explaining why the value is missing.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Baris pertama stack trace memuat jenis dan pesan error, dan jenisnya memberi petunjuk awal.
-- Frame teratas ialah tempat gagal, dan frame di bawahnya ialah rantai pemanggil.
-- Akar masalah sering ada di data dari pemanggil, bukan di fungsi yang meledak.
-- Lewati frame pustaka dan mulai dari frame pertama milik proyekmu.
+- The first line of a stack trace holds the kind and message of the error, and the kind gives an early clue.
+- The top frame is where it failed, and the frames below it are the chain of callers.
+- The root problem is often in data from the caller, not in the function that blows up.
+- Skip library frames and start from the first frame that belongs to your project.

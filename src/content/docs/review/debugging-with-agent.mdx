@@ -1,27 +1,27 @@
 ---
-title: Debugging Bersama AI Agent
-description: Memberi agent informasi yang tepat untuk membantu menemukan bug, menjaga arah penyelidikannya, dan menolak perbaikan yang menutupi gejala tanpa menyentuh akar masalah.
+title: "Debugging with an AI Agent"
+description: "Give an agent the right information to help find a bug, keep its investigation on track, and reject fixes that cover the symptom without touching the root cause."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Agent bisa mempercepat debugging dengan membaca kode, menjalankan tes, dan mencoba perbaikan. Tapi ia juga bisa menghabiskan satu jam untuk memperbaiki hal yang salah. Hasilnya sangat bergantung pada cara kamu mengarahkan.
+An agent can speed up debugging by reading code, running tests, and trying fixes. But it can also spend an hour fixing the wrong thing. The result depends a lot on how you steer.
 
-![Ilustrasi untuk bab Debugging Bersama AI Agent](../../../assets/chapter-art/review-debugging-with-agent.svg)
+![Illustration for the chapter Debugging with an AI Agent](../../../assets/chapter-art/review-debugging-with-agent.svg)
 
-## Beri bukti, bukan kesimpulan
+## Give evidence, not conclusions
 
-Kesalahan umum ialah menulis "fungsi total rusak, perbaiki". Itu kesimpulanmu, dan mungkin keliru. Beri bukti: pesan error lengkap, langkah reproduksi, hasil yang diharapkan dan yang didapat, serta apa yang sudah kamu coba. Dengan bukti, agent menyelidiki. Dengan kesimpulan, agent hanya menurut.
+A common mistake is to write "the total function is broken, fix it". That is your conclusion, and it may be wrong. Give evidence: the full error message, the reproduction steps, the expected result and the one you got, and what you already tried. With evidence, the agent investigates. With a conclusion, the agent just obeys.
 
-## Minta hipotesis dulu
+## Ask for hypotheses first
 
-Sebelum mengubah apa pun, minta agent menyebutkan dua atau tiga dugaan penyebab dan cara membuktikannya. Itu memaksanya berpikir dan memberimu kesempatan menolak jalur yang jelas salah. Perbaikan yang langsung dituliskan sering menyasar gejala di tempat yang kebetulan terlihat.
+Before changing anything, ask the agent to name two or three guesses for the cause and how to prove each. That forces it to think and gives you a chance to reject a path that is clearly wrong. A fix that is written straight away often targets the symptom in whatever place happens to be visible.
 
-## Gejala atau akar
+## Symptom or root
 
-Bandingkan dua perbaikan untuk bug yang sama: total keranjang negatif saat ada voucher.
+Compare two fixes for the same bug: a negative cart total when there is a voucher.
 
 ```js
 function totalWithVoucher(subtotal, voucher) {
@@ -37,38 +37,38 @@ function fixRoot(subtotal, voucher) {
   return Math.max(0, subtotal - Math.min(voucher, subtotal));
 }
 
-console.log('asli:', totalWithVoucher(50000, 70000));
+console.log('original:', totalWithVoucher(50000, 70000));
 console.log('tambal gejala:', patchSymptom(50000, 70000));
-console.log('akar masalah:', fixRoot(50000, 70000));
+console.log('root fix:', fixRoot(50000, 70000));
 ```
 
 ```text
-asli: -20000
+original: -20000
 tambal gejala: 0
-akar masalah: 0
+root fix: 0
 ```
 
-Kedua perbaikan menghasilkan nol untuk kasus ini, jadi tes yang hanya mencoba satu kasus nggak membedakannya. Bedanya ada pada aturan: perbaikan akar membatasi voucher sampai sebesar subtotal, tapi tambalan hanya memotong hasil akhir. Perilaku keduanya berbeda saat voucher dipakai bersama aturan lain, misalnya sisa voucher yang harus dicatat.
+Both fixes produce zero for this case, so a test that only tries one case can't tell them apart. The difference is in the rule: the root fix limits the voucher to the size of the subtotal, while the patch only clips the final result. Their behavior differs when the voucher is used together with other rules, for example a leftover voucher amount that must be recorded.
 
-## Minta tes yang gagal dulu
+## Ask for a failing test first
 
-Aturan yang paling berguna: sebelum memperbaiki, minta agent menulis tes yang gagal karena bug itu. Tes itu membuktikan bug direproduksi dan kemudian membuktikan perbaikan bekerja. Perbaikan tanpa tes yang gagal sebelumnya nggak terbukti apa-apa.
+The most useful rule: before fixing, ask the agent to write a test that fails because of the bug. That test proves the bug is reproduced, and later proves the fix works. A fix without a test that failed beforehand proves nothing.
 
-## Waspadai putaran sia-sia
+## Watch out for wasted rounds
 
-Kalau agent mencoba perbaikan, gagal, lalu mencoba variasi serupa berulang kali, hentikan. Itu tanda ia kekurangan informasi atau salah paham masalahnya. Beri petunjuk baru, seperti hasil log atau batas ruang lingkup, atau mulai sesi baru dengan ringkasan yang bersih, daripada membiarkannya berputar.
+If the agent tries a fix, fails, then tries a similar variation again and again, stop it. That is a sign it lacks information or has misunderstood the problem. Give a new hint, like log output or a limit on scope, or start a new session with a clean summary, instead of letting it spin.
 
-## Tinjau hasilnya
+## Review the result
 
-Baca diff-nya. Cari perubahan di luar area bug, tes yang dilonggarkan supaya lulus, dan penanganan error yang menelan kegagalan. Perbaikan yang baik biasanya kecil dan terfokus.
+Read the diff. Look for changes outside the bug's area, tests that were loosened to pass, and error handling that swallows failures. A good fix is usually small and focused.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Cek tiga hal sebelum menerima perbaikan: ada tes baru yang gagal sebelum perbaikan dan lulus sesudahnya, `git diff` hanya menyentuh berkas yang berkaitan, dan nggak ada `try/catch` atau kondisi baru yang cuma menyembunyikan error.
+<Aside type="tip" title="If an AI agent does the work">
+Check three things before accepting a fix: there is a new test that failed before the fix and passes after it, `git diff` only touches related files, and there is no new `try/catch` or condition that only hides the error.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Beri agent bukti (error, langkah reproduksi, harapan), bukan kesimpulan.
-- Minta hipotesis dan cara membuktikannya sebelum mengubah kode.
-- Bedakan tambalan gejala dari perbaikan akar masalah.
-- Wajibkan tes yang gagal dulu, hentikan putaran sia-sia, dan tinjau diff-nya.
+- Give the agent evidence (the error, reproduction steps, expectation), not conclusions.
+- Ask for hypotheses and how to prove them before changing code.
+- Tell a symptom patch apart from a root cause fix.
+- Require a failing test first, stop wasted rounds, and review the diff.

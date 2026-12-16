@@ -1,24 +1,24 @@
 ---
-title: Bug Async dan Race Condition
-description: Mengenali bug yang bergantung pada urutan dan waktu, seperti await yang terlupa, hasil yang tertimpa, dan balapan antar permintaan, serta cara mereproduksinya secara deterministik.
+title: "Async Bugs and Race Conditions"
+description: "Recognize bugs that depend on order and timing, like a forgotten await, overwritten results, and races between requests, and how to reproduce them deterministically."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Bug async paling licin karena muncul kadang-kadang. Ia lolos tes lokal yang cepat, lalu muncul di produksi yang lambat. Kuncinya ialah membuat urutan yang tersembunyi itu terlihat, dan memaksanya terjadi di tes.
+Async bugs are the slipperiest because they show up only sometimes. They pass fast local tests, then appear in a slow production. The key is to make the hidden order visible, and force it to happen in a test.
 
-![Ilustrasi untuk bab Bug Async dan Race Condition](../../../assets/chapter-art/kinds-async-race.svg)
+![Illustration for the chapter Async Bugs and Race Conditions](../../../assets/chapter-art/kinds-async-race.svg)
 
-## Hasil yang tertimpa
+## Overwritten results
 
-Contoh klasik: pengguna mengetik di kotak pencarian, dan setiap ketikan mengirim permintaan. Balasan nggak harus tiba berurutan. Jika permintaan lama balas belakangan, ia menimpa hasil yang baru. Pengguna melihat hasil untuk "ka" padahal sudah mengetik "kopi".
+A classic example: a user types in a search box, and every keystroke sends a request. Replies don't have to arrive in order. If an old request answers late, it overwrites the newer result. The user sees results for "co" even though they have typed "coffee".
 
-Kita bisa mensimulasikannya dengan penundaan yang diatur. Permintaan pertama sengaja dibuat lebih lambat dari yang kedua.
+We can simulate it with controlled delays. The first request is deliberately made slower than the second.
 
 ```js
-const delays = { ka: 60, kopi: 10 };
+const delays = { co: 60, coffee: 10 };
 const search = (query) => new Promise((resolve) => setTimeout(() => resolve(`results for ${query}`), delays[query]));
 
 let shown = '';
@@ -27,24 +27,24 @@ async function onType(query) {
   shown = result;
 }
 
-onType('ka');
-onType('kopi');
+onType('co');
+onType('coffee');
 await new Promise((resolve) => setTimeout(resolve, 100));
 console.log('shown:', shown);
 ```
 
 ```text
-shown: results for ka
+shown: results for co
 ```
 
-Pengguna mengetik `kopi` terakhir, tapi layar menampilkan hasil `ka`. Balasan lambat tiba paling akhir dan menimpa. Bug seperti ini nggak terlihat bila jaringan cepat dan seragam.
+The user typed `coffee` last, but the screen shows the result for `co`. The slow reply arrives last and overwrites. A bug like this isn't visible when the network is fast and even.
 
-## Memperbaiki dengan penanda permintaan
+## Fixing it with a request marker
 
-Perbaikan umum ialah mengingat permintaan terbaru dan mengabaikan balasan yang bukan miliknya. Cara lain: membatalkan permintaan lama dengan `AbortController`. Di bawah, setiap pemanggilan mencatat nomor urutnya, dan hanya balasan dengan nomor terbaru yang ditampilkan.
+A common fix is to remember the latest request and ignore replies that aren't its own. Another way: cancel old requests with `AbortController`. Below, every call records its sequence number, and only the reply with the latest number is shown.
 
 ```js
-const delays = { ka: 60, kopi: 10 };
+const delays = { co: 60, coffee: 10 };
 const search = (query) => new Promise((resolve) => setTimeout(() => resolve(`results for ${query}`), delays[query]));
 
 let shown = '';
@@ -55,31 +55,31 @@ async function onType(query) {
   if (id === latest) shown = result;
 }
 
-onType('ka');
-onType('kopi');
+onType('co');
+onType('coffee');
 await new Promise((resolve) => setTimeout(resolve, 100));
 console.log('shown:', shown);
 ```
 
 ```text
-shown: results for kopi
+shown: results for coffee
 ```
 
-Sekarang yang tampil ialah hasil `kopi`, apa pun urutan balasannya. Perhatikan bahwa kita membuat tes deterministik dengan mengatur penundaan sendiri, bukan berharap balapan terjadi secara kebetulan.
+Now what shows is the result for `coffee`, whatever order the replies come in. Note that we made the test deterministic by setting the delays ourselves, instead of hoping the race happens by chance.
 
-## Pola balapan lain
+## Other race patterns
 
-Beberapa bentuk lain yang perlu kamu kenali. Baca-ubah-tulis: dua permintaan membaca saldo yang sama, masing-masing menambah, lalu keduanya menulis, sehingga satu pembaruan hilang. Inisialisasi ganda: dua pemanggilan memulai koneksi yang sama karena pemeriksaan "sudah ada?" terjadi sebelum yang pertama selesai. Dan `await` terlupa: kode lanjut dengan promise yang belum selesai.
+A few other shapes to recognize. Read-modify-write: two requests read the same balance, each adds to it, then both write, so one update is lost. Double initialization: two calls start the same connection because the "does it exist yet?" check happens before the first one finishes. And the forgotten `await`: the code carries on with a promise that hasn't finished.
 
-Untuk saldo dan penghitung, perbaikan yang benar hampir selalu ada di lapisan data: transaksi atau operasi atomik di database, bukan penguncian di kode aplikasi yang bisa gagal saat ada banyak proses.
+For balances and counters, the right fix is almost always in the data layer: a transaction or an atomic operation in the database, not a lock in application code that can fail when there are many processes.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau bug "kadang muncul", minta agent membuat tes yang mengatur urutan balasan secara manual dengan penundaan berbeda, bukan menjalankan ulang berkali-kali sampai gagal. Hati-hati pada perbaikan berupa `setTimeout` atau `sleep`, karena itu menutupi urutan tanpa memperbaikinya.
+<Aside type="tip" title="If an AI agent does the work">
+If a bug "shows up sometimes", ask the agent to write a test that sets the order of replies by hand with different delays, not rerun it many times until it fails. Be careful with fixes made of `setTimeout` or `sleep`, because they cover up the order without fixing it.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Bug async muncul karena urutan dan waktu, dan sering hilang saat jaringan cepat.
-- Balasan lama bisa menimpa hasil baru, jadi catat nomor permintaan atau batalkan yang lama.
-- Reproduksi dengan mengatur penundaan sendiri supaya tes deterministik.
-- Bug baca-ubah-tulis diperbaiki di lapisan data dengan transaksi atau operasi atomik, bukan dengan `sleep`.
+- Async bugs come from order and timing, and often vanish when the network is fast.
+- An old reply can overwrite a new result, so track request numbers or cancel the old one.
+- Reproduce by setting the delays yourself so the test is deterministic.
+- Read-modify-write bugs are fixed in the data layer with a transaction or an atomic operation, not with `sleep`.

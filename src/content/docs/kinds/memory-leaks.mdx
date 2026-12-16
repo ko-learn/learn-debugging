@@ -1,23 +1,23 @@
 ---
-title: Kebocoran Memori
-description: Mengenali memori yang terus naik, penyebab umumnya di JavaScript seperti cache tanpa batas dan listener yang nggak dilepas, dan cara membuktikannya dengan pengukuran sederhana.
+title: "Memory Leaks"
+description: "Recognize memory that keeps climbing, the usual causes in JavaScript like unbounded caches and listeners that are never removed, and how to prove it with simple measurements."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Aplikasi yang berjalan lancar selama berjam-jam lalu melambat dan akhirnya mati karena kehabisan memori hampir selalu punya kebocoran. Gejalanya bukan error, tapi grafik memori yang naik tanpa pernah turun.
+An app that runs smoothly for hours, then slows down and finally dies from running out of memory almost always has a leak. The symptom isn't an error, but a memory graph that goes up and never comes down.
 
-![Ilustrasi untuk bab Kebocoran Memori](../../../assets/chapter-art/kinds-memory-leaks.svg)
+![Illustration for the chapter Memory Leaks](../../../assets/chapter-art/kinds-memory-leaks.svg)
 
-## Apa itu kebocoran
+## What a leak is
 
-Di bahasa dengan pemulung memori seperti JavaScript, memori dibebaskan saat nggak ada lagi yang merujuknya. Kebocoran terjadi saat sesuatu masih merujuk data yang sebenarnya nggak dipakai lagi, sehingga pemulung nggak boleh membuangnya. Datanya nggak berguna tapi tetap hidup.
+In a garbage-collected language like JavaScript, memory is freed when nothing refers to it anymore. A leak happens when something still refers to data that is no longer used, so the collector may not throw it away. The data is useless but stays alive.
 
-## Penyebab pertama: cache tanpa batas
+## First cause: an unbounded cache
 
-Penyebab yang paling sering ialah `Map` atau objek yang terus bertambah dan nggak pernah dibuang isinya. Setiap permintaan baru menambah satu entri.
+The most common cause is a `Map` or an object that keeps growing and never has anything removed. Every new request adds an entry.
 
 ```js
 const cache = new Map();
@@ -37,7 +37,7 @@ console.log('ukuran cache:', cache.size);
 ukuran cache: 5000
 ```
 
-Dengan id yang selalu baru, cache hanya tumbuh. Perbaikannya memberi batas: buang entri terlama saat sudah penuh.
+With ids that are always new, the cache only grows. The fix is to give it a limit: drop the oldest entry when it is full.
 
 ```js
 const MAX = 1000;
@@ -62,11 +62,11 @@ console.log('ukuran cache:', cache.size);
 ukuran cache: 1000
 ```
 
-Ukurannya berhenti di 1000 berapa pun jumlah permintaannya. Aturan ini sederhana tapi menutup kebocoran terbesar.
+The size stops at 1000 no matter how many requests come in. The rule is simple but it closes the biggest leak.
 
-## Penyebab kedua: listener yang nggak dilepas
+## Second cause: listeners that are never removed
 
-Setiap kali kode memasang pendengar event tanpa melepasnya, pendengar itu, dan semua yang ditangkapnya, tetap hidup. Hal ini sering terjadi saat sebuah komponen dibuat berulang kali.
+Every time code attaches an event listener without removing it, that listener, and everything it captured, stays alive. This often happens when a component is created over and over.
 
 ```js
 import { EventEmitter } from 'node:events';
@@ -93,23 +93,23 @@ listener tersisa: 300
 setelah dilepas: 0
 ```
 
-Tiga ratus sesi pertama nggak pernah melepas pendengarnya, sehingga tersisa 300. Sesi berikutnya memanggil fungsi pelepas, dan selisihnya kembali ke nol. Pasangkan setiap `on` dengan `off`.
+The first three hundred sessions never remove their listeners, so 300 remain. The sessions after that call the removal function, and the difference goes back to zero. Pair every `on` with an `off`.
 
-## Membuktikan dengan pengukuran
+## Proving it with measurement
 
-Jangan menebak. Ukur pemakaian memori di beberapa titik waktu dengan beban yang sama. Kalau angkanya naik terus walau beban stabil, kebocoran terbukti. Di Node, `process.memoryUsage().heapUsed` memberi angkanya, dan alat snapshot heap di inspector menunjukkan objek apa yang menumpuk.
+Don't guess. Measure memory use at several points in time under the same load. If the number keeps rising while the load is steady, the leak is proven. In Node, `process.memoryUsage().heapUsed` gives the number, and the heap snapshot tool in the inspector shows which objects are piling up.
 
-## Pola lain
+## Other patterns
 
-Variabel global yang menampung data, timer yang nggak dihentikan, dan closure yang menangkap objek besar juga sering jadi penyebab. Cara mencarinya sama: bandingkan dua snapshot dan lihat objek yang bertambah.
+Global variables that hold data, timers that are never stopped, and closures that capture big objects are also common causes. The way to find them is the same: compare two snapshots and look at which objects grew.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menambah cache, minta batas ukuran atau masa berlaku. Kalau ia memasang listener atau timer, cari pasangan pelepasnya. Minta bukti berupa angka memori sebelum dan sesudah perbaikan, bukan sekadar klaim.
+<Aside type="tip" title="If an AI agent does the work">
+If the agent adds a cache, ask for a size limit or an expiry. If it attaches a listener or a timer, look for the matching removal. Ask for proof as memory numbers before and after the fix, not just a claim.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Kebocoran berarti data yang nggak dipakai masih dirujuk, jadi nggak bisa dibuang pemulung.
-- Penyebab umum: cache tanpa batas, listener dan timer yang nggak dilepas, dan variabel global.
-- Beri batas pada cache dan pasangkan setiap `on` dengan `off`.
-- Buktikan dengan pengukuran memori di beberapa titik waktu, bukan tebakan.
+- A leak means unused data is still referenced, so the collector can't free it.
+- Common causes: unbounded caches, listeners and timers that are never removed, and global variables.
+- Put a limit on caches and pair every `on` with an `off`.
+- Prove it with memory measurements at several points in time, not guesses.

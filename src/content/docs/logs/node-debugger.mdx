@@ -1,21 +1,21 @@
 ---
-title: Debugger Node
-description: Memakai debugger Node untuk menghentikan program di titik tertentu, melihat nilai variabel, dan melangkah baris demi baris, sebagai pengganti tumpukan console.log.
+title: "The Node Debugger"
+description: "Use the Node debugger to pause the program at a chosen point, look at variable values, and step line by line, instead of a pile of console.log calls."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Log memberi tahu apa yang terjadi, tapi hanya di tempat yang kamu pasangi lebih dulu. Debugger membalik arahnya: program berhenti di titik yang kamu pilih, dan kamu bebas melihat apa saja di sana. Untuk bug yang membingungkan, itu sering lebih cepat.
+Logs tell you what happened, but only in places you set them up beforehand. A debugger flips that around: the program stops at a point you choose, and you are free to look at anything there. For a confusing bug, that is often faster.
 
-![Ilustrasi untuk bab Debugger Node](../../../assets/chapter-art/logs-node-debugger.svg)
+![Illustration for the chapter The Node Debugger](../../../assets/chapter-art/logs-node-debugger.svg)
 
-## Menjalankan dengan inspector
+## Running with the inspector
 
-Node punya debugger bawaan. Perintah `node --inspect-brk file.js` menjalankan program dan langsung berhenti di baris pertama, menunggu klien debugger. Klien paling mudah ialah VS Code (tombol Run and Debug) atau halaman `chrome://inspect` di Chrome. Dari sana kamu bisa memasang breakpoint dengan mengklik nomor baris.
+Node has a built-in debugger. The command `node --inspect-brk file.js` runs the program and stops right at the first line, waiting for a debugger client. The easiest client is VS Code (the Run and Debug button) or the `chrome://inspect` page in Chrome. From there you can set a breakpoint by clicking a line number.
 
-Cara tercepat untuk berhenti di titik tertentu ialah menulis pernyataan `debugger;` di kode. Pernyataan itu nggak berefek bila debugger nggak terpasang, dan menghentikan program bila terpasang. Ingat menghapusnya sebelum commit.
+The fastest way to stop at a particular point is to write a `debugger;` statement in the code. It has no effect when no debugger is attached, and stops the program when one is. Remember to remove it before you commit.
 
 ```bash title="Terminal"
 node --inspect-brk server.js
@@ -26,19 +26,19 @@ Debugger listening on ws://127.0.0.1:9229/3c1f2e4a-...
 For help, see: https://nodejs.org/en/docs/inspector
 ```
 
-Contoh itu bergantung pada klien yang kamu pakai, jadi ditampilkan sebagai gambaran. Alamat `127.0.0.1` berarti debugger hanya bisa dijangkau dari mesinmu. Jangan pernah membukanya ke jaringan luar dengan `--inspect=0.0.0.0`, karena siapa pun yang terhubung bisa menjalankan kode di prosesmu.
+That example depends on the client you use, so it is shown as an illustration. The address `127.0.0.1` means the debugger can only be reached from your own machine. Never open it to an outside network with `--inspect=0.0.0.0`, because anyone who connects can run code in your process.
 
-## Yang dilakukan saat berhenti
+## What to do when stopped
 
-Di titik henti, panel variabel menampilkan nilai lokal, dan panel call stack menunjukkan rantai pemanggilan. Kamu bisa mengetik ekspresi di konsol debugger untuk menguji dugaan, misalnya `items.length` atau `user.address`. Tiga tombol langkah penting: step over menjalankan satu baris dan melewati isi fungsi, step into masuk ke fungsi yang dipanggil, dan step out keluar dari fungsi sekarang. Continue melanjutkan sampai breakpoint berikutnya.
+At a breakpoint, the variables panel shows local values, and the call stack panel shows the chain of calls. You can type expressions in the debugger console to test a guess, for example `items.length` or `user.address`. Three step buttons matter: step over runs one line and skips the inside of functions, step into goes inside the called function, and step out leaves the current function. Continue runs until the next breakpoint.
 
-Breakpoint bersyarat sangat berguna untuk loop panjang. Klik kanan nomor baris dan isi kondisi seperti `order.id === 42`, sehingga program hanya berhenti pada kasus yang kamu curigai.
+A conditional breakpoint is very useful for long loops. Right-click the line number and enter a condition like `order.id === 42`, so the program only stops on the case you suspect.
 
-## Debugger tanpa antarmuka
+## A debugger without a UI
 
-Untuk skrip kecil, ada juga cara tanpa klien: `node inspect file.js` membuka debugger di terminal dengan perintah teks seperti `n` (next), `s` (step), `c` (continue), dan `repl` untuk mengevaluasi ekspresi. Cara itu kikuk dibanding VS Code, tapi berguna di server yang hanya punya terminal.
+For small scripts there is also a way with no client: `node inspect file.js` opens the debugger in the terminal with text commands like `n` (next), `s` (step), `c` (continue), and `repl` to evaluate expressions. It is clumsy compared with VS Code, but useful on a server that only has a terminal.
 
-Di dalam kode, `console.table` dan `console.dir(obj, { depth: null })` sering cukup untuk memeriksa struktur bersarang tanpa debugger.
+Inside the code, `console.table` and `console.dir(obj, { depth: null })` are often enough to inspect nested structures without a debugger.
 
 ```js
 const orders = [
@@ -59,15 +59,15 @@ console.dir(orders[0], { depth: null });
 { id: 1, customer: { name: 'Sari' }, items: [ { sku: 'A', qty: 2 } ] }
 ```
 
-Tabel meringkas banyak catatan dalam satu pandangan, dan `console.dir` dengan `depth: null` menampilkan seluruh objek tanpa dipotong jadi `[Object]`.
+A table sums up many records in one view, and `console.dir` with `depth: null` shows the whole object without cutting it off as `[Object]`.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Agent jarang memakai debugger interaktif, jadi ia mengandalkan log. Kalau bug sulit, jalankan sendiri dengan `--inspect-brk` dan pasang breakpoint di titik yang agent curigai. Pastikan `debugger;` dan `console.log` sementara hilang dari diff sebelum commit.
+<Aside type="tip" title="If an AI agent does the work">
+Agents rarely use an interactive debugger, so they rely on logs. If a bug is hard, run it yourself with `--inspect-brk` and set a breakpoint where the agent is suspicious. Make sure `debugger;` and temporary `console.log` calls are gone from the diff before you commit.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `node --inspect-brk file.js` menghentikan program di awal dan menunggu klien debugger.
-- `debugger;` menghentikan program di titik tertentu bila debugger terpasang.
-- Saat berhenti, lihat variabel dan call stack, lalu melangkah dengan step over, into, dan out.
-- Jangan membuka inspector ke jaringan luar, dan bersihkan `debugger;` sebelum commit.
+- `node --inspect-brk file.js` stops the program at the start and waits for a debugger client.
+- `debugger;` stops the program at a chosen point when a debugger is attached.
+- When stopped, look at the variables and the call stack, then step with step over, into, and out.
+- Don't open the inspector to an outside network, and clean out `debugger;` before you commit.

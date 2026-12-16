@@ -1,32 +1,32 @@
 ---
-title: Membaca Log Produksi
-description: Menyaring log yang besar dengan cepat lewat pencarian waktu, id permintaan, dan hitungan error, serta mencari pola sebelum membaca baris satu per satu.
+title: "Reading Production Logs"
+description: "Filter a huge log quickly through time searches, request ids, and error counts, and look for patterns before reading lines one by one."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Log produksi bisa berisi jutaan baris, dan masalahmu mungkin cuma tiga di antaranya. Membaca dari atas ke bawah nggak masuk akal. Kuncinya menyaring cepat, lalu membaca sedikit baris dengan teliti.
+A production log can hold millions of lines, and your problem may be only three of them. Reading from top to bottom makes no sense. The key is to filter fast, then read a few lines carefully.
 
-![Ilustrasi untuk bab Membaca Log Produksi](../../../assets/chapter-art/logs-reading-production-logs.svg)
+![Illustration for the chapter Reading Production Logs](../../../assets/chapter-art/logs-reading-production-logs.svg)
 
-## Mulai dari waktu
+## Start with time
 
-Hampir semua masalah punya waktu: pengguna melapor jam tertentu, atau grafik error naik pada menit tertentu. Persempit jendela waktu dulu. Log di luar jendela itu hanya noise.
+Almost every problem has a time: a user reports a certain hour, or the error graph rises at a certain minute. Narrow the time window first. Logs outside that window are just noise.
 
-## Contoh log
+## An example log
 
-Kita buat log kecil dengan beberapa permintaan, lalu menyaringnya dengan perintah shell yang sama seperti di server.
+We build a small log with several requests, then filter it with the same shell commands as on a server.
 
 ```bash
 cat > app.log <<'EOF'
 10:01:02 INFO  req=a1 GET /produk 200 41ms
 10:01:03 INFO  req=a2 GET /produk 200 38ms
-10:01:05 ERROR req=a3 POST /bayar 500 1203ms db timeout
+10:01:05 ERROR req=a3 POST /pay 500 1203ms db timeout
 10:01:06 INFO  req=a4 GET /produk 200 40ms
-10:01:08 ERROR req=a5 POST /bayar 500 1190ms db timeout
-10:01:09 WARN  req=a6 GET /keranjang 200 980ms slow
+10:01:08 ERROR req=a5 POST /pay 500 1190ms db timeout
+10:01:09 WARN  req=a6 GET /cart 200 980ms slow
 EOF
 grep -c ERROR app.log
 ```
@@ -35,41 +35,41 @@ grep -c ERROR app.log
 2
 ```
 
-Dua error dari enam baris. Hitungan menjawab pertanyaan pertama: seberapa parah. Sekarang lihat di mana.
+Two errors out of six lines. The count answers the first question: how bad is it. Now look at where.
 
-## Cari pola, bukan baris
+## Look for patterns, not lines
 
-Setelah tahu ada error, kelompokkan menurut sesuatu yang bisa menunjukkan penyebab, seperti endpoint atau pesan.
+Once you know there are errors, group them by something that could point to the cause, like the endpoint or the message.
 
-![Alur menyaring log](../../../assets/diagrams/log-funnel.svg)
+![Log filtering flow](../../../assets/diagrams/log-funnel.svg)
 
 ```bash
 grep ERROR app.log | awk '{print $5}' | sort | uniq -c
 ```
 
 ```text
-      2 /bayar
+      2 /pay
 ```
 
-Semua error ada di `/bayar`, dan pesannya sama: `db timeout`. Itu petunjuk yang jauh lebih berguna daripada membaca dua baris itu terpisah. Sebuah pola menunjuk ke penyebab bersama, bukan kebetulan.
+All the errors are on `/pay`, and the message is the same: `db timeout`. That is a far more useful clue than reading those two lines separately. A pattern points to a shared cause, not a coincidence.
 
-## Ikuti satu permintaan
+## Follow one request
 
-Kalau log punya id permintaan, seperti `req=a3` di contoh, cari semua baris dengan id itu untuk melihat perjalanan satu permintaan dari awal sampai akhir.
+If the log has a request id, like `req=a3` in the example, search for every line with that id to see the journey of one request from start to finish.
 
 ```bash
 grep 'req=a3' app.log
 ```
 
 ```text
-10:01:05 ERROR req=a3 POST /bayar 500 1203ms db timeout
+10:01:05 ERROR req=a3 POST /pay 500 1203ms db timeout
 ```
 
-Di sistem nyata, satu id biasanya muncul di banyak baris dari beberapa layanan, dan menyatukannya menunjukkan di mana permintaan melambat atau gagal. Karena itu id permintaan layak ada di setiap baris log.
+In a real system, one id usually shows up on many lines from several services, and putting them together shows where the request slowed down or failed. That is why a request id deserves a place on every log line.
 
-## Lihat konteks di sekitar
+## Look at the context around it
 
-Baris error sering baru separuh cerita. Baris sebelum dan sesudahnya menunjukkan apa yang terjadi di sekitarnya. Opsi `-B` dan `-A` pada `grep` menampilkan baris sebelum dan sesudah.
+An error line is often only half the story. The lines before and after show what was happening around it. The `-B` and `-A` options of `grep` show lines before and after.
 
 ```bash
 grep -B1 -A1 'req=a5' app.log
@@ -77,23 +77,23 @@ grep -B1 -A1 'req=a5' app.log
 
 ```text
 10:01:06 INFO  req=a4 GET /produk 200 40ms
-10:01:08 ERROR req=a5 POST /bayar 500 1190ms db timeout
-10:01:09 WARN  req=a6 GET /keranjang 200 980ms slow
+10:01:08 ERROR req=a5 POST /pay 500 1190ms db timeout
+10:01:09 WARN  req=a6 GET /cart 200 980ms slow
 ```
 
-Kamu melihat bahwa permintaan sehat (`a4`) tepat sebelum error, dan peringatan lambat (`a6`) tepat sesudahnya. Dalam kasus nyata, konteks seperti itu bisa menunjukkan lonjakan beban atau deploy yang baru terjadi.
+You see that a healthy request (`a4`) came right before the error, and a slow warning (`a6`) came right after. In a real case, context like that can point to a load spike or a deploy that just happened.
 
-## Dari log ke hipotesis
+## From logs to a hypothesis
 
-Tujuan membaca log ialah menghasilkan hipotesis yang bisa diuji: "pembayaran gagal karena koneksi database habis". Lalu buktikan dengan sumber lain, seperti metrik koneksi, bukan hanya log.
+The goal of reading logs is to produce a hypothesis that can be tested: "payments fail because the database connections ran out". Then prove it with another source, like connection metrics, not only the logs.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent diminta menganalisis log, minta ia menunjukkan perintah penyaringnya dan hitungan yang dihasilkan, bukan hanya kesimpulan. Verifikasi dengan menjalankan perintah yang sama dan membaca beberapa baris mentah sendiri.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent is asked to analyze logs, ask it to show its filter commands and the counts they produce, not only the conclusion. Verify by running the same commands and reading a few raw lines yourself.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Persempit jendela waktu dulu, lalu hitung error untuk tahu seberapa parah.
-- Kelompokkan error menurut endpoint atau pesan untuk menemukan pola.
-- Ikuti satu permintaan lewat id-nya untuk melihat perjalanannya.
-- Lihat baris di sekitar error dan ubah temuan menjadi hipotesis yang diuji dengan sumber lain.
+- Narrow the time window first, then count the errors to see how bad it is.
+- Group errors by endpoint or message to find a pattern.
+- Follow one request through its id to see its journey.
+- Look at the lines around an error and turn the findings into a hypothesis tested with another source.

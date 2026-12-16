@@ -1,19 +1,19 @@
 ---
-title: Bug Data dan Nilai Batas
-description: Mencari bug di tepi data, seperti array kosong, off-by-one, null, zona waktu, dan teks yang terlihat angka, dengan daftar nilai batas yang selalu layak diuji.
+title: "Data Bugs and Boundary Values"
+description: "Find bugs at the edges of data, like empty arrays, off-by-one, null, time zones, and text that looks like a number, with a list of boundary values that are always worth testing."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Banyak bug nggak muncul di data yang biasa, tapi di tepinya: kosong, satu, nol, maksimum, atau bentuk yang nggak diduga. Kebiasaan menguji tepi menangkap sebagian besar bug sebelum pengguna menemukannya.
+Many bugs don't show up with ordinary data, but at the edges: empty, one, zero, the maximum, or a shape nobody expected. The habit of testing the edges catches most bugs before users find them.
 
-![Ilustrasi untuk bab Bug Data dan Nilai Batas](../../../assets/chapter-art/kinds-data-boundaries.svg)
+![Illustration for the chapter Data Bugs and Boundary Values](../../../assets/chapter-art/kinds-data-boundaries.svg)
 
-## Kosong, satu, banyak
+## Empty, one, many
 
-Tiga ukuran koleksi selalu layak diuji. Kosong menangkap pembagian dengan nol dan akses elemen pertama yang nggak ada. Satu menangkap kesalahan yang hanya muncul saat ada pasangan. Banyak menangkap batas ukuran. Fungsi rata-rata berikut tampak benar, sampai diberi masukan di tepi.
+Three sizes of a collection are always worth testing. Empty catches division by zero and access to a first element that doesn't exist. One catches mistakes that only show up when there is a pair. Many catches size limits. The average function below looks right, until it is given input at the edge.
 
 ```js
 function average(numbers) {
@@ -36,11 +36,11 @@ undefined
 3 undefined
 ```
 
-`average([])` menghasilkan `NaN` karena nol dibagi nol, dan hasil itu menyebar diam-diam ke perhitungan berikutnya. `lastItem` mengembalikan `undefined` karena indeks terakhir sebenarnya `length - 1`, kesalahan off-by-one klasik. Method `.at(-1)` menghindari perhitungan itu dan aman pada array kosong.
+`average([])` gives `NaN` because zero is divided by zero, and that result spreads quietly into later calculations. `lastItem` returns `undefined` because the last index is actually `length - 1`, a classic off-by-one mistake. The `.at(-1)` method avoids that calculation and is safe on an empty array.
 
-## Tipe yang menyamar
+## Types in disguise
 
-Data dari luar sering datang sebagai teks walau tampak seperti angka: nilai formulir, parameter URL, kolom CSV. Operator `+` pada teks menyambung, bukan menjumlah. Pembandingan teks juga berbeda dari angka, karena sebagai teks, '10' dianggap lebih kecil dari '9'.
+Data from outside often arrives as text even when it looks like a number: form values, URL parameters, CSV columns. The `+` operator on text joins, it doesn't add. Comparing text also differs from numbers, because as text, '10' counts as smaller than '9'.
 
 ```js
 const fromForm = { qty: '3', price: '1000' };
@@ -57,21 +57,21 @@ true false
 0 0 0 NaN NaN
 ```
 
-Perhatikan baris terakhir: teks kosong dan `null` berubah jadi 0 tanpa keluhan, dan `undefined` dan format desimal Indonesia (`'1,5'`) menjadi `NaN`. Validasi di perbatasan, tempat data masuk, mencegah semua kejutan itu menyebar jauh ke dalam program.
+Look at the last line: empty text and `null` turn into 0 without complaint, while `undefined` and a decimal comma (`'1,5'`) become `NaN`. Validating at the border, where data comes in, stops all of those surprises from spreading deep into the program.
 
-## Waktu dan zona
+## Time and zones
 
-Tanggal ialah sumber bug batas yang terkenal. `new Date('2026-12-31')` ditafsirkan sebagai UTC, tapi `new Date('2026-12-31T00:00:00')` ditafsirkan di zona lokal. Pada zona yang tertinggal dari UTC, yang pertama bisa tampil sebagai tanggal sehari sebelumnya. Simpan waktu dalam UTC dan ubah ke zona lokal hanya saat ditampilkan.
+Dates are a famous source of boundary bugs. `new Date('2026-12-31')` is interpreted as UTC, but `new Date('2026-12-31T00:00:00')` is interpreted in the local zone. In a zone behind UTC, the first can show up as the day before. Store time in UTC and convert to the local zone only when displaying.
 
-Beberapa kebiasaan membantu menangkap bug semacam ini lebih awal. Tulis tes untuk setiap fungsi yang menerima koleksi, dan tambahkan kasus kosong sebelum kasus biasa. Saat membaca kode buatan agent, cari tempat yang membagi dengan panjang, mengambil elemen pertama atau terakhir, atau mengurai teks menjadi angka, karena di sanalah bug tepi paling sering bersembunyi. Daftar nilai batas yang layak selalu dicoba: kosong, satu elemen, nol, negatif, angka sangat besar, teks panjang, karakter khusus atau emoji, `null`, dan `undefined`. Menjalankan daftar itu pada setiap fungsi baru hanya butuh beberapa menit.
+A few habits help catch this kind of bug early. Write tests for every function that takes a collection, and add the empty case before the ordinary case. When reading agent-written code, look for places that divide by a length, take the first or last element, or parse text into numbers, because that is where edge bugs hide most often. A list of boundary values worth always trying: empty, one element, zero, negative, a very large number, long text, special characters or emoji, `null`, and `undefined`. Running that list on every new function takes only a few minutes.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent menulis tes, periksa apakah ada tes untuk masukan kosong, satu elemen, dan nilai batas. Tes yang hanya memakai data contoh yang rapi nggak menangkap bug tepi. Minta tambahan tes dengan daftar di atas, lalu lihat mana yang gagal.
+<Aside type="tip" title="If an AI agent does the work">
+When the agent writes tests, check whether there are tests for empty input, one element, and boundary values. Tests that only use neat sample data don't catch edge bugs. Ask for extra tests from the list above, then see which ones fail.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Uji tepi data: kosong, satu, banyak, nol, negatif, dan sangat besar.
-- Off-by-one dan pembagian dengan nol ialah bug tepi yang paling umum.
-- Data dari luar sering berupa teks, jadi ubah dan validasi di tempat data masuk.
-- Simpan waktu dalam UTC dan ubah ke zona lokal hanya saat ditampilkan.
+- Test the edges of data: empty, one, many, zero, negative, and very large.
+- Off-by-one and division by zero are the most common edge bugs.
+- Data from outside is often text, so convert and validate where data comes in.
+- Store time in UTC and convert to the local zone only when displaying.

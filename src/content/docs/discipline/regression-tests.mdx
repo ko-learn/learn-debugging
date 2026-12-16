@@ -1,21 +1,21 @@
 ---
-title: Tes Regresi
-description: Mengunci bug yang sudah diperbaiki dengan tes regresi, menulis tes yang gagal dulu sebelum perbaikan, dan memakai node:test untuk memastikan bug yang sama nggak kembali.
+title: "Regression Tests"
+description: "Lock in a fixed bug with a regression test, write the failing test before the fix, and use node:test to make sure the same bug doesn't come back."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Memperbaiki bug tanpa tes sama dengan menutup lubang tanpa memasang pagar. Tiga bulan kemudian seseorang mengubah kode itu, dan bug yang sama muncul lagi. Tes regresi ialah pagarnya: ia membuat bug yang sudah mati nggak bisa hidup kembali tanpa ketahuan.
+Fixing a bug without a test is like plugging a hole without putting up a fence. Three months later someone changes that code, and the same bug shows up again. A regression test is the fence: it keeps a dead bug from coming back to life unnoticed.
 
-![Ilustrasi untuk bab Tes Regresi](../../../assets/chapter-art/discipline-regression-tests.svg)
+![Illustration for the chapter Regression Tests](../../../assets/chapter-art/discipline-regression-tests.svg)
 
-## Tulis tes yang gagal dulu
+## Write the failing test first
 
-Urutan yang andal: reproduksi bug sebagai tes, jalankan dan lihat tes itu gagal, perbaiki kodenya, lalu jalankan lagi dan lihat lulus. Langkah melihat tes gagal penting, karena membuktikan tes itu memang menangkap bug. Tes yang nggak pernah kamu lihat gagal bisa saja salah dan selalu lolos.
+A reliable order: reproduce the bug as a test, run it and watch it fail, fix the code, then run it again and watch it pass. The step of watching the test fail matters, because it proves the test really catches the bug. A test you have never seen fail may be wrong and always pass.
 
-Contoh berikut punya fungsi `slugify` yang rusak pada judul berisi spasi ganda. Kita tulis tesnya dan menjalankan keduanya: dengan kode yang rusak, lalu yang diperbaiki.
+The example below has a `slugify` function that breaks on a title with double spaces. We write the test and run both: with the broken code, then the fixed one.
 
 ```js title="slug.js"
 export function slugify(title) {
@@ -47,7 +47,7 @@ node --test --test-reporter=spec slug.test.js | grep -E '^(✔|✖) (basic|regre
 ✖ regression: repeated spaces collapse to one dash
 ```
 
-Tes pertama lulus, dan tes regresi gagal: `Hello   World` menjadi `hello---world` dengan tiga strip. Sekarang tes itu memberi target yang jelas. Setelah memperbaiki dengan menggabungkan spasi berurutan, hasilnya berubah.
+The first test passes, and the regression test fails: `Hello   World` becomes `hello---world` with three dashes. Now the test gives a clear target. After fixing it by collapsing consecutive spaces, the result changes.
 
 ```js title="slug.js"
 export function slugify(title) {
@@ -64,21 +64,21 @@ node --test --test-reporter=spec slug.test.js | grep -E '^(✔|✖) (basic|regre
 ✔ regression: repeated spaces collapse to one dash
 ```
 
-Kedua tes lulus. Perbaikannya satu baris, dan tes yang menjaganya akan tetap bersama proyek selama kodenya hidup.
+Both tests pass. The fix is one line, and the test guarding it will stay with the project as long as the code lives.
 
-## Memberi nama dan menempatkan
+## Naming and placing
 
-Beri nama tes dengan menyebut perilaku yang dijaga, bukan nomor tiket: "spasi berurutan digabung jadi satu strip" lebih berguna daripada "bug 214". Tempatkan tes di dekat tes fungsi yang sama, bukan di file khusus regresi, supaya mudah ditemukan saat orang mengubah fungsi itu. Sebutkan nomor tiket di komentar bila perlu konteks lebih.
+Name the test after the behavior it protects, not a ticket number: "consecutive spaces collapse into one dash" is more useful than "bug 214". Put the test next to the tests for the same function, not in a special regression file, so it is easy to find when someone changes that function. Mention the ticket number in a comment if more context is needed.
 
-Cakup bentuk umum bug, bukan hanya contoh persisnya. Bila bugnya spasi ganda, tambahkan juga tab dan spasi di ujung. Satu bug sering punya beberapa saudara yang berpotensi muncul berikutnya.
+Cover the general shape of the bug, not just the exact example. If the bug was double spaces, add tabs and trailing spaces too. One bug often has siblings that could show up next.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Minta agent menunjukkan tes yang gagal sebelum perbaikan, bukan hanya yang lulus sesudahnya. Cara mengeceknya: `git stash` perbaikan kodenya saja, jalankan tes, dan pastikan gagal. Waspadai agent yang memperbaiki bug dengan mengubah atau menghapus tes yang gagal.
+<Aside type="tip" title="If an AI agent does the work">
+Ask the agent to show the test failing before the fix, not only passing after it. To check: `git stash` only the code fix, run the test, and make sure it fails. Be wary of an agent that fixes a bug by changing or deleting the failing test.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Tes regresi mengunci bug yang sudah diperbaiki agar nggak kembali tanpa ketahuan.
-- Tulis tes yang gagal lebih dulu, perbaiki kode, lalu pastikan tes lulus.
-- Beri nama tes dengan perilaku yang dijaga, dan tempatkan di dekat tes fungsi yang sama.
-- Cakup bentuk umum bug, dan waspadai perbaikan yang mengubah tes alih-alih kode.
+- A regression test locks in a fixed bug so it can't come back unnoticed.
+- Write the failing test first, fix the code, then make sure the test passes.
+- Name the test after the behavior it protects, and place it near the tests for the same function.
+- Cover the general shape of the bug, and be wary of a fix that changes the test instead of the code.

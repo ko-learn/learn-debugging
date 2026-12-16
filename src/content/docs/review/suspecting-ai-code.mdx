@@ -1,19 +1,19 @@
 ---
-title: Curiga pada Kode Buatan AI
-description: Bug khas kode buatan AI, seperti API yang diada-adakan, tes yang hanya mencocokkan implementasi, penanganan error yang menelan masalah, dan cara memeriksa klaim agent dengan bukti.
+title: "Being Suspicious of AI-Written Code"
+description: "Typical bugs in AI-written code, like invented APIs, tests that only mirror the implementation, error handling that swallows problems, and how to check an agent's claims with evidence."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kode buatan agent biasanya rapi dan tampak meyakinkan. Justru itu bahayanya: bug-nya jarang berupa salah sintaks, tapi berupa kesalahan yang terlihat benar. Beberapa pola muncul cukup sering untuk kamu curigai secara rutin.
+Agent-written code is usually tidy and looks convincing. That is exactly the danger: its bugs are rarely syntax mistakes, but mistakes that look right. A few patterns show up often enough that you should suspect them as a routine.
 
-![Ilustrasi untuk bab Curiga pada Kode Buatan AI](../../../assets/chapter-art/review-suspecting-ai-code.svg)
+![Illustration for the chapter Being Suspicious of AI-Written Code](../../../assets/chapter-art/review-suspecting-ai-code.svg)
 
-## API yang diada-adakan
+## Invented APIs
 
-Model kadang menulis pemanggilan fungsi atau opsi yang terdengar masuk akal tapi nggak ada, atau ada di versi lain pustaka. Kode itu lolos baca sekilas dan baru gagal saat dijalankan, atau lebih buruk, gagal diam-diam karena opsi yang nggak dikenal diabaikan. Cara memeriksanya murah: jalankan, dan periksa keberadaannya.
+Models sometimes write a function call or option that sounds reasonable but doesn't exist, or exists in another version of the library. The code passes a quick read and only fails when it runs, or worse, fails quietly because an unrecognized option is ignored. Checking is cheap: run it, and check that it exists.
 
 ```js
 import { readFile } from 'node:fs/promises';
@@ -42,11 +42,11 @@ Array.prototype.groupBy: MISSING
 Object.groupBy: exists
 ```
 
-`readJson` dan `path.joinSafe` ialah contoh nama yang terdengar wajar tapi nggak ada di Node. `Array.prototype.groupBy` juga nggak ada, tapi `Object.groupBy` ada di Node modern. Pola ini mengajarkan satu kebiasaan: kalau agent memakai fungsi yang belum pernah kamu lihat, periksa dokumentasi resmi atau jalankan `typeof` untuk membuktikannya.
+`readJson` and `path.joinSafe` are examples of names that sound plausible but don't exist in Node. `Array.prototype.groupBy` doesn't exist either, though `Object.groupBy` does in modern Node. This pattern teaches one habit: if an agent uses a function you have never seen, check the official documentation or run `typeof` to prove it.
 
-## Tes yang mencocokkan implementasi
+## Tests that mirror the implementation
 
-Agent yang menulis kode dan tesnya sekaligus sering menulis tes yang hanya memantulkan kode. Tes menghitung hasil dengan rumus yang sama seperti implementasi, jadi selalu lolos walau rumusnya salah. Tes yang baik memakai nilai yang dihitung sendiri secara independen.
+An agent that writes the code and its tests together often writes tests that only reflect the code. The test computes the result with the same formula as the implementation, so it always passes even if the formula is wrong. A good test uses values you computed independently.
 
 ```js
 import assert from 'node:assert/strict';
@@ -76,19 +76,19 @@ mirrorTest passes
 independentTest fails
 ```
 
-Tes cermin lolos walau diskonnya salah, karena ia menyalin logika yang salah. Tes independen menangkapnya karena memakai angka 180000 yang kamu hitung sendiri: sepuluh persen dari 200000 ialah 20000. Saat meninjau tes buatan agent, tanyakan: dari mana angka yang diharapkan ini berasal?
+The mirror test passes even though the discount is wrong, because it copies the wrong logic. The independent test catches it because it uses the number 180000 that you worked out yourself: ten percent of 200000 is 20000. When reviewing agent-written tests, ask: where does this expected number come from?
 
-## Memverifikasi klaim
+## Verifying claims
 
-Laporan agent seperti "semua tes lulus" atau "bug sudah diperbaiki" ialah klaim, bukan bukti. Jalankan sendiri tes dan lihat hasilnya. Reproduksi bug asli dan pastikan ia hilang. Periksa bahwa perubahan hanya menyentuh yang perlu. Kebiasaan lain yang membantu: minta agent menulis tes yang gagal lebih dulu, lalu memperbaikinya, sehingga kamu melihat tes itu benar-benar menangkap bug.
+An agent's report like "all tests pass" or "the bug is fixed" is a claim, not proof. Run the tests yourself and look at the result. Reproduce the original bug and make sure it is gone. Check that the change only touches what is needed. Another helpful habit: ask the agent to write the failing test first, then fix it, so you see that the test really catches the bug.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Tiga pemeriksaan cepat: jalankan tes sendiri dan baca jumlahnya (bukan hanya "lulus"), rusak sengaja satu operator di kode lalu pastikan ada tes yang gagal, dan cari fungsi atau opsi yang nggak kamu kenal lalu periksa di dokumentasi. Waspadai `catch` kosong dan nilai bawaan yang menutupi error.
+<Aside type="tip" title="If an AI agent does the work">
+Three quick checks: run the tests yourself and read the count (not just "pass"), break one operator in the code on purpose and make sure a test fails, and look for functions or options you don't recognize and check them in the docs. Watch for empty `catch` blocks and default values that hide errors.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Agent bisa menulis API atau opsi yang terdengar wajar tapi nggak ada, jadi periksa dengan menjalankannya.
-- Tes yang menyalin logika implementasi selalu lolos, jadi pakai nilai harapan yang dihitung independen.
-- Klaim "sudah diperbaiki" ialah klaim, bukan bukti: reproduksi dan jalankan tes sendiri.
-- Minta tes yang gagal lebih dulu supaya kamu melihat tes itu menangkap bug.
+- An agent can write APIs or options that sound plausible but don't exist, so check by running them.
+- Tests that copy the implementation's logic always pass, so use expected values computed independently.
+- A claim of "fixed" is a claim, not proof: reproduce and run the tests yourself.
+- Ask for the failing test first so you see that the test catches the bug.

@@ -1,23 +1,23 @@
 ---
-title: Reproduksi Minimal
-description: Mengecilkan bug menjadi contoh sekecil mungkin dengan membuang bagian yang nggak relevan satu per satu, supaya penyebabnya terlihat jelas dan mudah dibagikan.
+title: "Minimal Reproduction"
+description: "Shrink a bug to the smallest possible example by removing irrelevant parts one at a time, so the cause is easy to see and easy to share."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Bug di aplikasi besar terasa seperti jarum di tumpukan jerami. Reproduksi minimal ialah cara menyingkirkan jeraminya: kamu membuang segala yang nggak ikut berperan sampai tinggal beberapa baris yang tetap menunjukkan masalahnya.
+A bug in a big app feels like a needle in a haystack. A minimal reproduction is a way to remove the hay: you throw out everything that doesn't play a part until only a few lines are left that still show the problem.
 
-![Ilustrasi untuk bab Reproduksi Minimal](../../../assets/chapter-art/isolate-minimal-repro.svg)
+![Illustration for the chapter Minimal Reproduction](../../../assets/chapter-art/isolate-minimal-repro.svg)
 
-## Kenapa mengecilkan
+## Why shrink it
 
-Reproduksi kecil punya tiga manfaat. Penyebabnya sering terlihat sendiri begitu gangguan hilang. Kamu bisa mengujinya berulang dalam hitungan detik. Dan siapa pun, termasuk agent atau pemelihara pustaka, bisa menjalankannya tanpa menyiapkan seluruh aplikasimu. Bug report dengan contoh minimal biasanya cepat ditanggapi, tapi "aplikasiku error" nyaris nggak bisa dikerjakan.
+A small reproduction has three benefits. The cause often becomes visible on its own once the noise is gone. You can test it repeatedly in seconds. And anyone, including an agent or a library maintainer, can run it without setting up your whole app. A bug report with a minimal example usually gets a fast response, but "my app crashes" is almost impossible to work on.
 
-## Mengecilkan secara bertahap
+## Shrinking step by step
 
-Mulailah dari kasus yang gagal, lalu buang satu bagian dan jalankan lagi. Kalau bug masih muncul, bagian itu nggak penting, jadi biarkan terbuang. Kalau bug hilang, bagian itu berperan, jadi kembalikan. Ulangi sampai nggak ada lagi yang bisa dibuang. Berikut laporan penjualan dengan beberapa langkah. Hasil totalnya salah, dan kita ingin tahu kenapa.
+Start from the failing case, then remove one part and run it again. If the bug still appears, that part isn't important, so leave it removed. If the bug disappears, that part plays a role, so put it back. Repeat until nothing more can be removed. Below is a sales report with several steps. The total comes out wrong, and we want to know why.
 
 ```js
 const sales = [
@@ -42,21 +42,21 @@ console.log(report([{ region: 'west', items: [{ price: 20, qty: 1 }], tax: 0 }])
 20
 ```
 
-Baris pertama tampak masuk akal. Tapi dua baris berikutnya ialah reproduksi minimal: satu baris data, satu item. Bedanya hanya `price: '20'` (teks) melawan `price: 20` (angka). Keduanya menghasilkan nilai yang sama, 20, karena `'20' * 1` dikonversi diam-diam. Jadi bug sebenarnya bukan di perhitungan itu, melainkan di data wilayah timur yang memakai teks, dan penjumlahan pada `s + ...` bisa bergeser jadi penyambungan teks bila urutannya berbeda.
+The first line looks reasonable. But the next two lines are the minimal reproduction: one row of data, one item. The only difference is `price: '20'` (text) versus `price: 20` (a number). Both produce the same value, 20, because `'20' * 1` is converted quietly. So the real bug isn't in that calculation, but in the eastern region's data that uses text, and the addition in `s + ...` can shift into string concatenation if the order is different.
 
-## Kapan hipotesis berubah
+## When the hypothesis changes
 
-Reproduksi minimal sering membantahkan dugaan awalmu, dan itu hasil yang bagus. Kamu mengira bug ada di pajak, tapi contoh kecil menunjukkan bahwa tipe datalah yang bermasalah. Tulis reproduksi sebagai file terpisah, misalnya `repro.js`, dan jangan hapus sampai bugnya tertutup oleh tes. Ia bisa berubah menjadi tes regresi.
+A minimal reproduction often disproves your first guess, and that is a good result. You thought the bug was in the tax, but the small example shows the data type is the problem. Write the reproduction as a separate file, for example `repro.js`, and don't delete it until the bug is covered by a test. It can turn into a regression test.
 
-Kalau bug hanya muncul di lingkungan tertentu, catat juga versi Node, sistem operasi, dan variabel environment yang berperan. Reproduksi yang nggak menyebut lingkungan sering gagal di mesin orang lain.
+If the bug only shows up in a certain environment, note the Node version, the operating system, and the environment variables that play a part. A reproduction that doesn't mention the environment often fails on someone else's machine.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Minta agent membuat `repro.js` sebelum memperbaiki, dan jalankan sendiri untuk melihat bug itu muncul. Kalau agent memperbaiki tanpa pernah mereproduksi, perbaikannya mungkin menyentuh hal lain. Setelah diperbaiki, jalankan `repro.js` lagi untuk membuktikan hasilnya berubah.
+<Aside type="tip" title="If an AI agent does the work">
+Ask the agent to create `repro.js` before fixing, and run it yourself to see the bug appear. If the agent fixes without ever reproducing, the fix may be touching something else. After the fix, run `repro.js` again to prove the result changed.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Reproduksi minimal membuang semua yang nggak ikut berperan sampai bug tetap tampak dalam beberapa baris.
-- Buang satu bagian per kali: bila bug masih ada, biarkan terbuang, bila hilang, kembalikan.
-- Contoh kecil sering membantahkan dugaan awal, dan itu hasil yang baik.
-- Simpan reproduksi sebagai tes regresi setelah bug diperbaiki.
+- A minimal reproduction removes everything that plays no part until the bug is still visible in a few lines.
+- Remove one part at a time: if the bug stays, leave it removed, if it vanishes, put it back.
+- A small example often disproves the first guess, and that is a good outcome.
+- Keep the reproduction as a regression test after the bug is fixed.
