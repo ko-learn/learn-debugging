@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 "Kemarin masih jalan." Kalimat itu berarti bug lahir dari salah satu commit di antara kemarin dan hari ini. Daripada membaca semuanya, `git bisect` menemukan pelakunya lewat pencarian biner: setiap langkah membuang separuh kandidat.
 
+![Ilustrasi untuk bab Mencari Commit Pemicu dengan git bisect](../../../assets/chapter-art/isolate-git-bisect.svg)
+
 ## Cara kerja
 
 Kamu memberi dua titik: satu commit yang diketahui buruk (biasanya yang sekarang), dan satu yang diketahui baik. Git memilih commit di tengahnya. Kamu mengujinya dan melapor `good` atau `bad`. Git lalu memilih tengah dari separuh yang tersisa. Seratus commit selesai dalam sekitar tujuh langkah, dan seribu commit dalam sepuluh.

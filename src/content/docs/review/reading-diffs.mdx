@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Kode yang rusak hampir selalu pernah bekerja. Karena itu riwayat git ialah salah satu alat debugging terbaik: ia menunjukkan persis apa yang berubah antara kondisi baik dan kondisi buruk.
 
+![Ilustrasi untuk bab Membaca Diff untuk Mencari Penyebab](../../../assets/chapter-art/review-reading-diffs.svg)
+
 ## Membandingkan dua keadaan
 
 `git diff A B` menampilkan perbedaan antara dua commit. `git log -p -- file` menampilkan riwayat satu file beserta perubahan di tiap commit. Opsi `-S"teks"` pada `git log` mencari commit yang menambah atau menghapus teks tertentu, berguna untuk melacak kapan sebuah baris muncul atau hilang.

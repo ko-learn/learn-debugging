@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Stack trace tampak menakutkan, tapi isinya jawaban yang sangat spesifik: apa yang salah, dan rantai pemanggilan yang membawanya ke sana. Membacanya dengan benar menghemat banyak waktu mencari.
 
+![Ilustrasi untuk bab Membaca Stack Trace](../../../assets/chapter-art/getting-started-stack-traces.svg)
+
 ## Anatomi sebuah error
 
 Baris pertama berisi jenis dan pesan error, misalnya `TypeError: Cannot read properties of undefined (reading 'name')`. Jenis error memberi petunjuk awal: `TypeError` berarti operasi dilakukan pada tipe yang salah, `ReferenceError` berarti nama nggak ada, `SyntaxError` berarti kodenya nggak bisa di-parse, dan `RangeError` berarti nilai di luar batas. Pesan menjelaskan detailnya, sering lengkap dengan nama properti yang bermasalah.

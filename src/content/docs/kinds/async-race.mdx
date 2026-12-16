@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Bug async paling licin karena muncul kadang-kadang. Ia lolos tes lokal yang cepat, lalu muncul di produksi yang lambat. Kuncinya ialah membuat urutan yang tersembunyi itu terlihat, dan memaksanya terjadi di tes.
 
+![Ilustrasi untuk bab Bug Async dan Race Condition](../../../assets/chapter-art/kinds-async-race.svg)
+
 ## Hasil yang tertimpa
 
 Contoh klasik: pengguna mengetik di kotak pencarian, dan setiap ketikan mengirim permintaan. Balasan nggak harus tiba berurutan. Jika permintaan lama balas belakangan, ia menimpa hasil yang baru. Pengguna melihat hasil untuk "ka" padahal sudah mengetik "kopi".
